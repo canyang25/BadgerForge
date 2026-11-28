@@ -1,0 +1,13 @@
+CLOCK 2026-11-27 13:13:19 CST [start of block 1 final-2-b1] wsl 120.23 s / windows 123.70 s = ratio 0.9719 (+-0.0017); 1800 s limit = 1852 s real, 900 s = 926 s
+CLOCK 2026-11-27 16:15:05 CST [start of block 2 final-2-b2] wsl 120.22 s / windows 122.10 s = ratio 0.9846 (+-0.0017); 1800 s limit = 1828 s real, 900 s = 914 s
+CLOCK 2026-11-27 18:54:27 CST [after job 2 final-2-b2] wsl 120.22 s / windows 124.26 s = ratio 0.9675 (+-0.0016); 1800 s limit = 1861 s real, 900 s = 930 s
+CLOCK 2026-11-27 18:56:32 CST [start of block 3 final-2-b3] wsl 120.20 s / windows 124.24 s = ratio 0.9675 (+-0.0015); 1800 s limit = 1860 s real, 900 s = 930 s
+CLOCK 2026-11-27 20:57:06 CST [after job 3 final-2-b3] wsl 120.22 s / windows 124.79 s = ratio 0.9634 (+-0.0016); 1800 s limit = 1868 s real, 900 s = 934 s
+CLOCK 2026-11-27 20:59:11 CST [start of block 4 final-2-b4] wsl 120.21 s / windows 124.80 s = ratio 0.9632 (+-0.0016); 1800 s limit = 1869 s real, 900 s = 934 s
+CLOCK 2026-11-27 23:34:32 CST [after job 4 final-2-b4] wsl 120.22 s / windows 125.53 s = ratio 0.9577 (+-0.0017); 1800 s limit = 1879 s real, 900 s = 940 s
+CLOCK 2026-11-27 23:36:37 CST [start of block 5 final-2-b5] wsl 120.22 s / windows 125.53 s = ratio 0.9577 (+-0.0016); 1800 s limit = 1880 s real, 900 s = 940 s
+CLOCK 2026-11-28 01:36:00 CST [after job 5 final-2-b5] wsl 120.24 s / windows 126.14 s = ratio 0.9532 (+-0.0017); 1800 s limit = 1888 s real, 900 s = 944 s
+CLOCK 2026-11-28 01:38:06 CST [start of block 6 final-2-b6] wsl 120.23 s / windows 126.15 s = ratio 0.9531 (+-0.0015); 1800 s limit = 1889 s real, 900 s = 944 s
+CLOCK 2026-11-28 07:40:02 CST [after job 6 final-2-b6] wsl 120.21 s / windows 126.38 s = ratio 0.9511 (+-0.0015); 1800 s limit = 1892 s real, 900 s = 946 s
+CLOCK 2026-11-28 07:42:09 CST [start of block 7 final-2-b7] wsl 120.20 s / windows 126.18 s = ratio 0.9526 (+-0.0015); 1800 s limit = 1890 s real, 900 s = 945 s
+CLOCK 2026-11-28 09:16:36 CST [after job 7 final-2-b7] wsl 120.21 s / windows 127.78 s = ratio 0.9407 (+-0.0015); 1800 s limit = 1913 s real, 900 s = 957 s

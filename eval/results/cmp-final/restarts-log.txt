@@ -183,3 +183,34 @@
 2026-11-27 13:11:13 gate D: ruoshi/exp-thinking-cap 25fc394 clean; arm D: None '' 8192 True 16384 6 True True  OK
 2026-11-27 13:11:17 cmp-start.sh: clocksource: tsc | plan: jobs/final-plan-2.txt | corch: 1 windows (created Fri Nov 27 13:11:15 2026) | keyhold: 1 windows (created Fri Nov 27 13:11:11 2026)
 2026-11-27 13:11:17 RESTART 15 done: wsl --shutdown at 13:08:51, clock ratio 0.9818, gates OK, intent resume
+2026-11-27 15:37:26 NEED 1PASSWORD: reading key, attempt 1 (click Allow in the app)
+2026-11-27 15:38:27 op read failed: [ERROR] 2026/11/27 15:38:27 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-27 15:38:29 NEED 1PASSWORD: reading key, attempt 2 (click Allow in the app)
+2026-11-27 15:39:30 op read failed: [ERROR] 2026/11/27 15:39:30 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-27 15:39:32 NEED 1PASSWORD: reading key, attempt 3 (click Allow in the app)
+2026-11-27 15:40:18 key read OK (length 25); held in this process only
+2026-11-27 16:10:28 RESTART 1 requested: intent=resume; reason: after the Windows crash of 11-27 15:05 (key lost, re-read 15:40); continue full run 2 from block 2
+2026-11-27 16:10:40 RESTART 1: wsl --shutdown at 16:10:28
+2026-11-27 16:12:45 RESTART 1: clock ratio 0.9889 (jobs/cmp-clock.log)
+2026-11-27 16:12:45 Docker Desktop started
+2026-11-27 16:12:57 docker 29.8.2
+2026-11-27 16:12:57 keyhold: keyhold started
+2026-11-27 16:12:57 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-27 16:12:58 gateway health: http 200
+2026-11-27 16:12:59 gate B: ruoshi/exp-thinking-cap 25fc394 clean; arm B: None 'medium' 0 False 16384 4 False False  OK
+2026-11-27 16:13:00 gate C: ruoshi/exp-thinking-cap 25fc394 clean; arm C: None '' 8192 True 16384 6 False False  OK
+2026-11-27 16:13:00 gate D: ruoshi/exp-thinking-cap 25fc394 clean; arm D: None '' 8192 True 16384 6 True True  OK
+2026-11-27 16:13:04 cmp-start.sh: clocksource: tsc | plan: jobs/final-plan-2.txt | corch: 1 windows (created Fri Nov 27 16:13:02 2026) | keyhold: 1 windows (created Fri Nov 27 16:12:57 2026)
+2026-11-27 16:13:04 RESTART 1 done: wsl --shutdown at 16:10:28, clock ratio 0.9889, gates OK, intent resume
+2026-11-28 07:20:30 RESTART 2 requested: intent=resume; reason: clock 0.9435 at auto-resume after a network pause
+2026-11-28 07:20:44 RESTART 2: wsl --shutdown at 07:20:31
+2026-11-28 07:22:50 RESTART 2: clock ratio 0.9703 (jobs/cmp-clock.log)
+2026-11-28 07:22:51 docker 29.8.2
+2026-11-28 07:22:51 keyhold: keyhold started
+2026-11-28 07:22:51 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-28 07:22:52 gateway health: http 200
+2026-11-28 07:22:53 gate B: ruoshi/exp-thinking-cap 25fc394 clean; arm B: None 'medium' 0 False 16384 4 False False  OK
+2026-11-28 07:22:54 gate C: ruoshi/exp-thinking-cap 25fc394 clean; arm C: None '' 8192 True 16384 6 False False  OK
+2026-11-28 07:22:54 gate D: ruoshi/exp-thinking-cap 25fc394 clean; arm D: None '' 8192 True 16384 6 True True  OK
+2026-11-28 07:22:58 cmp-start.sh: plan: jobs/final-plan-2.txt | cmpjob: 1 windows (created Sat Nov 28 07:22:58 2026) | corch: 1 windows (created Sat Nov 28 07:22:57 2026) | keyhold: 1 windows (created Sat Nov 28 07:22:52 2026)
+2026-11-28 07:22:58 RESTART 2 done: wsl --shutdown at 07:20:31, clock ratio 0.9703, gates OK, intent resume
