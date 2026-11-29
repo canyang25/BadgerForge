@@ -77,6 +77,7 @@ import os
 import time
 
 from harbor.agents.base import BaseAgent
+from openai import BadRequestError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
@@ -233,7 +234,22 @@ class BaselineAgent(BaseAgent):
             turns += 1
 
             # 1. Ask the LLM what to do next.
-            text, usage = await llm.chat(messages, temperature=next_temperature)
+            try:
+                text, usage = await llm.chat(messages, temperature=next_temperature)
+            except BadRequestError as exc:
+                # A late 400 is almost always the conversation outgrowing the
+                # model's context window (262k tokens; the longest trials grow
+                # ~1.3k per turn). Raising would make Harbor skip the verifier
+                # and lose whatever the agent already built, so stop and let
+                # the tests grade it. On the first turn it is a configuration
+                # error (model name, parameters): fail loudly.
+                if turns == 1:
+                    raise
+                stop_reason = "request_rejected"
+                context.metadata["stop_reason"] = stop_reason
+                context.metadata["request_error"] = str(exc)[:500]
+                self.logger.info("turn %d: request rejected, stopping: %s", turns, exc)
+                break
             bumped = next_temperature is not None
             next_temperature = None
             n_input += usage.get("prompt_tokens", 0)

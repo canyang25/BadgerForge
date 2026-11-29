@@ -8,10 +8,13 @@ passing --agent on the command line would replace the config's agent entry
 and silently drop its cap.
 """
 
+import json
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO = Path(__file__).parent.parent
@@ -91,3 +94,18 @@ def test_a_missing_config_stops_before_harbor(tmp_path):
     r, args = launch(tmp_path, RUN_CONFIG="configs/nope.yaml")
     assert r.returncode != 0 and "configs/nope.yaml" in r.stderr
     assert args == []
+
+
+@pytest.mark.skipif(shutil.which("harbor") is None, reason="harbor not installed")
+def test_harbor_itself_resolves_the_cap(tmp_path):
+    """Ask the installed harbor what it would run, with the subset's flags."""
+    out = subprocess.run(
+        ["harbor", "run", "-p", str(tmp_path), "-i", "regex-log", "-c", "configs/run.yaml",
+         "-k", "1", "-n", "2", "-o", str(tmp_path / "jobs"), "--print-config"],
+        cwd=REPO, capture_output=True, text=True, check=True,
+    ).stdout
+    config = json.loads(out[out.index("{"):])
+    assert config["agent_timeout_multiplier"] == 2
+    assert config["agents"] == [
+        {"import_path": "agent.agent:BaselineAgent", "max_timeout_sec": 1800}
+    ]

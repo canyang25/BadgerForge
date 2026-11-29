@@ -83,10 +83,11 @@ def test_off_when_disabled(monkeypatch):
     client, fake = make_client(
         monkeypatch, [CUT, OK], AGENT_THINKING_CAP="0", AGENT_OVERRUN_RECOVERY="off"
     )
-    chat_all(client, 2)
+    chat_all(client, 1)
+    assert client.last_notes == "" and not client.overrun_recovery  # right after the cut-off
+    chat_all(client, 1)
     assert [c["max_tokens"] for c in fake.calls] == [16384, 16384]
     assert not any("extra_body" in c for c in fake.calls)
-    assert client.last_notes == ""
 
 
 def test_an_empty_setting_turns_recovery_off(monkeypatch):
