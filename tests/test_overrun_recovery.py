@@ -69,12 +69,31 @@ def chat_all(client, n):
         asyncio.run(client.chat([]))
 
 
-def test_off_by_default(monkeypatch):
+def test_on_by_default(monkeypatch):
+    # The submission's settings live in code: cap 8192, recovery on.
     client, fake = make_client(monkeypatch, [CUT, OK])
+    chat_all(client, 1)
+    assert "last idea." in client.last_notes
+    chat_all(client, 1)
+    assert [c["max_tokens"] for c in fake.calls] == [8192, 16384]
+    assert client.thinking_cap == 8192 and client.overrun_recovery
+
+
+def test_off_when_disabled(monkeypatch):
+    client, fake = make_client(
+        monkeypatch, [CUT, OK], AGENT_THINKING_CAP="0", AGENT_OVERRUN_RECOVERY="off"
+    )
     chat_all(client, 2)
     assert [c["max_tokens"] for c in fake.calls] == [16384, 16384]
     assert not any("extra_body" in c for c in fake.calls)
     assert client.last_notes == ""
+
+
+def test_an_empty_setting_turns_recovery_off(monkeypatch):
+    # Env files written for the comparison used empty lines to mean "off".
+    client, _ = make_client(monkeypatch, [CUT], AGENT_OVERRUN_RECOVERY="")
+    chat_all(client, 1)
+    assert not client.overrun_recovery and client.last_notes == ""
 
 
 def test_cap_then_full_budget_right_after_a_cut_off(monkeypatch):
@@ -150,7 +169,9 @@ def test_the_agent_hands_the_notes_back(monkeypatch, tmp_path):
 
 
 def test_without_recovery_the_agent_nudges_as_before(monkeypatch, tmp_path):
-    context = run_agent(monkeypatch, tmp_path, [CUT, OK, DONE])
+    context = run_agent(
+        monkeypatch, tmp_path, [CUT, OK, DONE], AGENT_THINKING_CAP="0", AGENT_OVERRUN_RECOVERY="off"
+    )
     messages = context.metadata["messages"]
     assert "last idea." in messages[2]["content"]
     assert messages[3]["content"] == NUDGE_MESSAGE

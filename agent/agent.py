@@ -52,16 +52,17 @@ Run it
 
 Environment variables
 =====================
-- ``AGENT_MAX_TURNS``  — max reasoning/action cycles per task (default: 150).
+- ``AGENT_MAX_TURNS``  — max reasoning/action cycles per task (default: 200).
 - ``AGENT_COMMAND_TIMEOUT_SEC`` — per-command timeout in seconds (default: 60).
 - ``AGENT_EFFORT_SWITCH`` — reasoning effort to drop to when a task runs long
-  (default: ``medium``; empty turns it off). See ``agent/effort_switch.py``.
+  (default: empty, off; ``medium`` turns it on). See ``agent/effort_switch.py``.
 - ``AGENT_EFFORT_SWITCH_AFTER_SEC`` — earliest switch, seconds into the task
   (default: 360).
 - ``AGENT_THINKING_CAP`` — token limit for most replies; a reply cut off at it
-  makes the next one use the full ``LLM_MAX_TOKENS`` (default: 0, off).
+  makes the next one use the full ``LLM_MAX_TOKENS`` (default: 8192; 0 is off).
 - ``AGENT_OVERRUN_RECOVERY`` — ``on`` hands a cut-off reply's thinking back as
-  notes and turns thinking off after 2 cut-offs in a row (default: off).
+  notes and turns thinking off after 2 cut-offs in a row (default: on; any
+  other value, including empty, is off).
   Both adapted from Badger Agents; see ``agent/llm.py``.
 - ``AGENT_SUBMIT_CHECK`` — ``on`` answers the first TASK_COMPLETE once with a
   checklist; the next one is accepted (default: off).
@@ -95,14 +96,20 @@ from agent.prompts import (
 )
 from agent.tools import parse_action, parse_exit_code, run_shell
 
-MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "150"))
-MAX_TURNS_WITHOUT_ACTION = int(os.environ.get("AGENT_MAX_TURNS_WITHOUT_ACTION", "4"))
+MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "200"))
+"""200 since the time limit doubled (configs/run.yaml): a fifth of the trials
+that timed out at the old limit had already used 75+ turns, so 150 would cut
+them off before the extra time. The longest trials so far grew to about 1.3k
+tokens of context per turn, so 200 turns stay inside the model's 262k window."""
+MAX_TURNS_WITHOUT_ACTION = int(os.environ.get("AGENT_MAX_TURNS_WITHOUT_ACTION", "6"))
 """Give up after this many consecutive turns that produce no command.
 
 A reasoning model that spends its whole output budget thinking returns nothing
 usable, turn after turn. In our baseline one task emitted the same truncated
 thought nine times in a row and then hit the task timeout, having spent 1M
-tokens. Four strikes and we stop: the remaining budget buys nothing."""
+tokens. Six strikes and we stop: the remaining budget buys nothing. (Four
+until the overrun recovery came in; recovery needs a couple of command-less
+turns of its own, so the 11-22 comparison ran it with six.)"""
 COMMAND_TIMEOUT_SEC = int(os.environ.get("AGENT_COMMAND_TIMEOUT_SEC", "60"))
 APT_WAIT_SEC = 120
 APT_WAIT_COMMAND = (
@@ -119,7 +126,7 @@ act doesn't, until the agent gives up: 4 of 89 tasks in the 2026-10-07 full
 run, 3 of 30 trials on the 10-08 slice. At 0.2 the same context gives nearly
 the same replies (two portfolio-optimization trials produced the identical
 four), so the next sample is warmer as well as nudged."""
-EFFORT_SWITCH = os.environ.get("AGENT_EFFORT_SWITCH", "medium")
+EFFORT_SWITCH = os.environ.get("AGENT_EFFORT_SWITCH", "")
 EFFORT_SWITCH_AFTER_SEC = float(os.environ.get("AGENT_EFFORT_SWITCH_AFTER_SEC", "360"))
 EFFORT_SWITCH_MIN_TOKENS = float(os.environ.get("AGENT_EFFORT_SWITCH_MIN_TOKENS", "3000"))
 SUBMIT_CHECK = os.environ.get("AGENT_SUBMIT_CHECK", "").strip().lower() == "on"

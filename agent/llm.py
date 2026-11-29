@@ -168,12 +168,11 @@ class LLMClient:
         # the rest: a dropped VPN or a 429 from a busy gateway killed 16 of 21
         # trials in our first baseline run, each one losing a whole task.
         # Empty by default: the field is left out and the server picks the
-        # effort (its default is the highest). The agent lowers it to medium
-        # when a task runs long (AGENT_EFFORT_SWITCH in agent.py). Together
-        # these scored 55/89 in the 2026-11-20 full run, against 49 at a fixed
-        # medium and 50 at a fixed server default (docs/experiments.md). Set
-        # LLM_REASONING_EFFORT=medium (or another level) to fix the starting
-        # effort; measure before changing it.
+        # effort (its default is the highest). Set LLM_REASONING_EFFORT=medium
+        # (or another level) to fix it; measure before changing it. Fixed
+        # medium scored 49/89 and the server default 50; the switch to medium
+        # on long tasks (AGENT_EFFORT_SWITCH, now off by default) 55 and 46
+        # (docs/experiments.md).
         self.reasoning_effort = os.environ.get("LLM_REASONING_EFFORT", "") or None
         self.timeout = float(os.environ.get("LLM_TIMEOUT_SEC", "300"))
         # Attempts, not extra tries: 0 would skip the request and raise None.
@@ -181,11 +180,15 @@ class LLMClient:
         # Whether the last reply hit max_tokens. The agent nudges a cut-off
         # reply differently from one that ended without a command.
         self.last_truncated = False
-        # Thinking cap and overrun recovery: both off by default (see the
-        # constants above). 0 = no cap.
-        self.thinking_cap = int(os.environ.get("AGENT_THINKING_CAP", "0") or 0)
+        # Thinking cap and overrun recovery (see the constants above): both on
+        # by default, as arm C of the 2026-11-22 comparison, which won it
+        # (56.3 against 53.3 for the effort switch) and then scored 52 and
+        # 51/89 in two full runs. AGENT_THINKING_CAP=0 removes the cap;
+        # AGENT_OVERRUN_RECOVERY set to anything but "on" (empty too) turns
+        # recovery off.
+        self.thinking_cap = int(os.environ.get("AGENT_THINKING_CAP", "8192") or 0)
         self.overrun_recovery = (
-            os.environ.get("AGENT_OVERRUN_RECOVERY", "").strip().lower() == "on"
+            os.environ.get("AGENT_OVERRUN_RECOVERY", "on").strip().lower() == "on"
         )
         self.last_notes = ""
         self._boost_next = False

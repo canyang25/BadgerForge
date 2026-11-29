@@ -121,20 +121,23 @@ def test_switch_off_leaves_effort_alone(monkeypatch, tmp_path):
     assert context.metadata["effort_switch_turn"] is None
 
 
-def test_clean_environment_starts_at_server_default_then_medium():
-    """With no effort settings at all, the first request leaves the effort to
-    the server and a switch sends medium: the submission's defaults live in
-    code, not only in .env.op."""
-    env = {k: v for k, v in os.environ.items()
-           if k not in ("LLM_REASONING_EFFORT", "AGENT_EFFORT_SWITCH")}
+def test_clean_environment_runs_the_submission_settings():
+    """With no settings at all, the agent runs arm C of the 11-22 comparison
+    at 200 turns: server-default effort, no effort switch, thinking cap 8192,
+    overrun recovery on, six command-less turns before giving up. The
+    submission's settings live in code, not only in an env file."""
+    names = ("LLM_REASONING_EFFORT", "AGENT_EFFORT_SWITCH", "AGENT_THINKING_CAP",
+             "AGENT_OVERRUN_RECOVERY", "AGENT_MAX_TURNS", "AGENT_MAX_TURNS_WITHOUT_ACTION",
+             "AGENT_SUBMIT_CHECK", "AGENT_TIME_AWARENESS", "LLM_MAX_TOKENS", "LLM_TEMPERATURE")
+    env = {k: v for k, v in os.environ.items() if k not in names}
     code = (
         "import agent.agent as a\n"
         "from agent.llm import LLMClient\n"
         "c = LLMClient('qwen3.8-27b')\n"
-        "print(c.extra_params(), a.EFFORT_SWITCH)\n"
-        "c.reasoning_effort = a.EFFORT_SWITCH\n"
-        "print(c.extra_params())\n"
+        "print(c.extra_params(), repr(a.EFFORT_SWITCH), c.thinking_cap, c.overrun_recovery,\n"
+        "      c.max_tokens, c.temperature, a.MAX_TURNS, a.MAX_TURNS_WITHOUT_ACTION,\n"
+        "      a.SUBMIT_CHECK, a.TIME_AWARENESS)\n"
     )
     out = subprocess.run([sys.executable, "-c", code], env=env, cwd=REPO,
                          capture_output=True, text=True, check=True).stdout
-    assert out.splitlines() == ["{} medium", "{'reasoning_effort': 'medium'}"]
+    assert out.splitlines() == ["{} '' 8192 True 16384 0.2 200 6 False False"]

@@ -1,0 +1,4 @@
+# Each task's own agent time limit, as in every run before 2026-11-30
+# (RUN_CONFIG=configs/run-1x.yaml ./scripts/run_full.sh ...). See run.yaml.
+agents:
+  - import_path: agent.agent:BaselineAgent
