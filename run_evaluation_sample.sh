@@ -7,21 +7,22 @@ cd "$SCRIPT_DIR"
 
 export PYTHONPATH=".:${PYTHONPATH:-}"
 
-# Default to 2 concurrent containers; can be overridden via CONCURRENCY=4 ./run_evaluation_sample.sh
-CONCURRENCY="${CONCURRENCY:-2}"
-DATASET="${DATASET:-terminal-bench-sample@2.0}"
+CONCURRENCY="${CONCURRENCY:-1}"
+DATASET="${DATASET:-terminal-bench/terminal-bench-2-1}"
+TASK="${TASK:-terminal-bench/dna-assembly}"
 AGENT="${AGENT:-lg_agent.agent:LGAgent}"
 
 RUN_FOLDER="$(date +'%Y-%m-%d--%H-%M')"
 export OKF_RUN_FOLDER="${OKF_RUN_FOLDER:-$RUN_FOLDER}"
 
-echo "=== Running Sample Benchmark (10 tasks) ==="
-echo "Dataset: $DATASET | Concurrency: $CONCURRENCY"
+echo "=== Running DNA Assembly Task ==="
+echo "Dataset: $DATASET | Task: $TASK | Concurrency: $CONCURRENCY"
 harbor run \
   -d "$DATASET" \
   -a "$AGENT" \
+  -i "$TASK" \
   -n "$CONCURRENCY" \
-  "$@"
+  ${@+"$@"}
 
 python3 "$SCRIPT_DIR/generate_report.py"
 
