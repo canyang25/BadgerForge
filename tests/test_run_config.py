@@ -47,6 +47,16 @@ def test_the_1x_config_keeps_each_tasks_own_limit():
     assert [agent_limit_min(config, m) for m in (15, 60)] == [15, 60]
 
 
+@pytest.mark.parametrize("name, import_path, limits", [
+    ("run-tool.yaml", "agent.tool_agent:ToolCallAgent", {15: 30, 20: 40, 30: 60, 60: 60, 200: 60}),
+    ("run-tool-1x.yaml", "agent.tool_agent:ToolCallAgent", {15: 15, 20: 20, 30: 30, 60: 60, 200: 200}),
+])
+def test_the_tool_agent_configs(name, import_path, limits):
+    config = load(name)
+    assert config["agents"][0]["import_path"] == import_path
+    assert {m: agent_limit_min(config, m) for m in limits} == limits
+
+
 def launch(tmp_path, *args, **extra_env):
     """Run run_full.sh with a fake harbor that records its arguments."""
     bin_dir = tmp_path / "bin"

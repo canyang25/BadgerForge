@@ -1,0 +1,8 @@
+# Harbor job settings for ToolCallAgent (agent/tool_agent.py) at the
+# submission's time limit: twice each task's own agent limit, never more than
+# 60 minutes (see run.yaml for the arithmetic and why).
+# RUN_CONFIG=configs/run-tool.yaml ./scripts/run_full.sh ...
+agent_timeout_multiplier: 2
+agents:
+  - import_path: agent.tool_agent:ToolCallAgent
+    max_timeout_sec: 1800
