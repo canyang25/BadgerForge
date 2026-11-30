@@ -1,0 +1,20 @@
+== x2 run 1
+  block 1 x2-1-b1: start 11-29 01:46:44 (clock 0.9844), done 11-29 04:05:18 (clock 0.9691); trials 13, passes 8
+  block 2 x2-1-b2: start 11-29 04:09:27 (clock 0.9691), done 11-29 07:16:22 (clock 0.9620); trials 13, passes 7
+  block 3 x2-1-b3: start 11-29 07:20:34 (clock 0.9621), done 11-29 09:34:48 (clock 0.9576); trials 13, passes 8
+  block 4 x2-1-b4: start 11-29 09:39:00 (clock 0.9568), done 11-29 12:10:31 (clock 0.9526); trials 13, passes 6
+  block 5 x2-1-b5: start 11-29 12:14:44 (clock 0.9528), done 11-29 14:28:37 (clock 0.9474); trials 13, passes 8
+  block 6 x2-1-b6: start 11-29 14:35:19 (clock 0.9645), done 11-29 16:58:35 (clock 0.9439); trials 12, passes 7
+  block 7 x2-1-b7: start 11-29 17:06:12 (clock 0.9563), done 11-29 19:31:10 (clock 0.9402); trials 12, passes 7
+  total: 51/89 passes
+  outcomes: {'gave_up': 4, 'pass': 51, 'timeout': 21, 'wrong_answer': 13}
+  stop_reason: {'(none)': 85, 'no_action': 4}
+  tokens (record trials with result.json): input 82089729 output 7673107 total 89762836
+  mean agent seconds 1197.6 over 89 trials; overruns 402; thinking_off_calls 97; max_turns stops 0
+  ran past the task's old 1x limit: 34 trials, 9 of them passed: dna-assembly 3691s>1800s; extract-moves-from-video 3694s>1800s; qemu-startup 1855s>900s; cobol-modernization 1010s>900s pass; large-scale-text-editing 1466s>1200s pass; make-doom-for-mips 1863s>900s; polyglot-c-py 1710s>900s pass; regex-chess 3733s>3600s; winning-avg-corewars 3733s>3600s; write-compressor 1870s>900s; circuit-fibsqrt 3747s>3600s; make-mips-interpreter 3755s>1800s; torch-pipeline-parallelism 1383s>900s; caffe-cifar-10 3765s>3600s; code-from-image 2509s>1200s; password-recovery 1818s>900s; path-tracing-reverse 3774s>1800s; gcode-to-text 1891s>900s; query-optimize 1026s>900s; train-fasttext 3796s>3600s; adaptive-rejection-sampler 1882s>900s; break-filter-js-from-html 1218s>1200s pass; build-cython-ext 1891s>900s pass; configure-git-webserver 1895s>900s; gpt2-codegolf 1901s>900s; largest-eigenval 1502s>900s pass; overfull-hbox 964s>750s pass; qemu-alpine-ssh 1905s>900s; torch-tensor-parallelism 918s>900s pass; model-extraction-relu-logits 924s>900s; path-tracing 3813s>1800s; polyglot-rust-c 1906s>900s; protein-assembly 3825s>1800s; regex-log 1484s>900s pass
+  stricter (limit grew, own < 3600 s; agent time in WSL-clock seconds past the old limit): 26 trials, 7 of them passed: dna-assembly 3691s wall x 0.9768 = 3606s>1800s; extract-moves-from-video 3694s wall x 0.9768 = 3608s>1800s; qemu-startup 1855s wall x 0.9768 = 1812s>900s; cobol-modernization 1010s wall x 0.9655 = 975s>900s pass; large-scale-text-editing 1466s wall x 0.9655 = 1416s>1200s pass; make-doom-for-mips 1863s wall x 0.9655 = 1799s>900s; polyglot-c-py 1710s wall x 0.9655 = 1651s>900s pass; write-compressor 1870s wall x 0.9655 = 1805s>900s; make-mips-interpreter 3755s wall x 0.9598 = 3604s>1800s; torch-pipeline-parallelism 1383s wall x 0.9598 = 1327s>900s; code-from-image 2509s wall x 0.9547 = 2396s>1200s; password-recovery 1818s wall x 0.9547 = 1735s>900s; path-tracing-reverse 3774s wall x 0.9547 = 3603s>1800s; gcode-to-text 1891s wall x 0.9501 = 1797s>900s; query-optimize 1026s wall x 0.9501 = 975s>900s; adaptive-rejection-sampler 1882s wall x 0.9542 = 1795s>900s; build-cython-ext 1891s wall x 0.9542 = 1805s>900s pass; configure-git-webserver 1895s wall x 0.9542 = 1808s>900s; gpt2-codegolf 1901s wall x 0.9542 = 1814s>900s; largest-eigenval 1502s wall x 0.9542 = 1433s>900s pass; overfull-hbox 964s wall x 0.9542 = 920s>750s pass; qemu-alpine-ssh 1905s wall x 0.9542 = 1818s>900s; path-tracing 3813s wall x 0.9483 = 3616s>1800s; polyglot-rust-c 1906s wall x 0.9483 = 1808s>900s; protein-assembly 3825s wall x 0.9483 = 3627s>1800s; regex-log 1484s wall x 0.9483 = 1407s>900s pass
+  AgentTimeoutError but reward 1 (counted as pass): 1: build-cython-ext__s4tLvoW
+  passes on the 39 run-2 tasks: 12 (tasks present 39/39)
+  AgentTimeoutError limit check (message vs min(own,1800)x2): 22 match, 0 differ
+  stop_reason request_rejected: 0
+  per-task passes written to jobs/x2-1-pertask.json (89 tasks)

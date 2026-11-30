@@ -1,0 +1,17 @@
+{
+  "agent_timeout_multiplier": 2.0,
+  "agents": [
+    {
+      "import_path": "agent.agent:BaselineAgent",
+      "max_timeout_sec": 1800.0
+    }
+  ],
+  "datasets": [
+    {
+      "path": "/home/yuhez/terminal-bench-2-1/tasks",
+      "task_names": [
+        "regex-log"
+      ]
+    }
+  ]
+}

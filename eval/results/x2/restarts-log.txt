@@ -1,0 +1,80 @@
+2026-11-29 01:22:42 NEED 1PASSWORD: reading key, attempt 1 (click Allow in the app)
+2026-11-29 01:23:43 op read failed: [ERROR] 2026/11/29 01:23:43 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:23:43 NEED 1PASSWORD: reading key, attempt 2 (click Allow in the app)
+2026-11-29 01:24:44 op read failed: [ERROR] 2026/11/29 01:24:44 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:24:44 NEED 1PASSWORD: reading key, attempt 3 (click Allow in the app)
+2026-11-29 01:25:44 op read failed: [ERROR] 2026/11/29 01:25:44 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:25:44 NEED 1PASSWORD: reading key, attempt 4 (click Allow in the app)
+2026-11-29 01:26:45 op read failed: [ERROR] 2026/11/29 01:26:45 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:26:45 NEED 1PASSWORD: reading key, attempt 5 (click Allow in the app)
+2026-11-29 01:27:45 op read failed: [ERROR] 2026/11/29 01:27:45 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:27:45 NEED 1PASSWORD: reading key, attempt 6 (click Allow in the app)
+2026-11-29 01:28:46 op read failed: [ERROR] 2026/11/29 01:28:46 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:28:46 NEED 1PASSWORD: reading key, attempt 7 (click Allow in the app)
+2026-11-29 01:29:46 op read failed: [ERROR] 2026/11/29 01:29:46 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:29:46 NEED 1PASSWORD: reading key, attempt 8 (click Allow in the app)
+2026-11-29 01:30:47 op read failed: [ERROR] 2026/11/29 01:30:47 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:30:47 NEED 1PASSWORD: reading key, attempt 9 (click Allow in the app)
+2026-11-29 01:31:47 op read failed: [ERROR] 2026/11/29 01:31:47 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:31:47 NEED 1PASSWORD: reading key, attempt 10 (click Allow in the app)
+2026-11-29 01:32:48 op read failed: [ERROR] 2026/11/29 01:32:48 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:32:48 NEED 1PASSWORD: reading key, attempt 11 (click Allow in the app)
+2026-11-29 01:33:48 op read failed: [ERROR] 2026/11/29 01:33:48 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:33:48 NEED 1PASSWORD: reading key, attempt 12 (click Allow in the app)
+2026-11-29 01:34:49 op read failed: [ERROR] 2026/11/29 01:34:49 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:34:49 NEED 1PASSWORD: reading key, attempt 13 (click Allow in the app)
+2026-11-29 01:35:49 op read failed: [ERROR] 2026/11/29 01:35:49 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:35:50 NEED 1PASSWORD: reading key, attempt 14 (click Allow in the app)
+2026-11-29 01:36:50 op read failed: [ERROR] 2026/11/29 01:36:50 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:36:50 NEED 1PASSWORD: reading key, attempt 15 (click Allow in the app)
+2026-11-29 01:37:50 op read failed: [ERROR] 2026/11/29 01:37:50 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:37:51 NEED 1PASSWORD: reading key, attempt 16 (click Allow in the app)
+2026-11-29 01:38:51 op read failed: [ERROR] 2026/11/29 01:38:51 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:38:51 NEED 1PASSWORD: reading key, attempt 17 (click Allow in the app)
+2026-11-29 01:39:52 op read failed: [ERROR] 2026/11/29 01:39:52 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:39:52 NEED 1PASSWORD: reading key, attempt 18 (click Allow in the app)
+2026-11-29 01:40:52 op read failed: [ERROR] 2026/11/29 01:40:52 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:40:52 NEED 1PASSWORD: reading key, attempt 19 (click Allow in the app)
+2026-11-29 01:41:53 op read failed: [ERROR] 2026/11/29 01:41:53 could not read secret '<1Password reference> error initializing client: authorization timeout
+2026-11-29 01:41:53 NEED 1PASSWORD: reading key, attempt 20 (click Allow in the app)
+2026-11-29 01:42:11 key read OK (length 25); held in this process only
+2026-11-29 01:42:11 RESTART 1 requested: intent=resume; reason: start of x2 run 1 (WSL restart before the run)
+2026-11-29 01:42:24 RESTART 1: wsl --shutdown at 01:42:12
+2026-11-29 01:44:29 RESTART 1: clock ratio 0.9881 (jobs/x2-clock.log)
+2026-11-29 01:44:30 docker 29.8.2
+2026-11-29 01:44:30 keyhold: keyhold started
+2026-11-29 01:44:30 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-29 01:44:32 gateway health: http 200
+2026-11-29 01:44:34 gate: ruoshi/feat-final-config 0f896fe clean; x2 settings: {} '' 8192 True 16384 0.2 200 6 False False  OK
+2026-11-29 01:44:43 x2-start.sh: clocksource: tsc | plan: jobs/x2-plan.txt | keyhold: 1 windows (created Sun Nov 29 01:44:31 2026) | x2orch: 1 windows (created Sun Nov 29 01:44:41 2026)
+2026-11-29 01:44:43 RESTART 1 done: wsl --shutdown at 01:42:12, clock ratio 0.9881, gate OK, intent resume
+2026-11-29 14:30:51 RESTART 2 requested: intent=resume; reason: clock 0.9474 after job 5 x2-1-b5
+2026-11-29 14:31:05 RESTART 2: wsl --shutdown at 14:30:51
+2026-11-29 14:33:09 RESTART 2: clock ratio 0.978 (jobs/x2-clock.log)
+2026-11-29 14:33:10 docker 29.8.2
+2026-11-29 14:33:10 keyhold: keyhold started
+2026-11-29 14:33:10 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-29 14:33:12 gateway health: http 200
+2026-11-29 14:33:13 gate: ruoshi/feat-final-config 0f896fe clean; x2 settings: {} '' 8192 True 16384 0.2 200 6 False False  OK
+2026-11-29 14:33:16 x2-start.sh: clocksource: tsc | plan: jobs/x2-plan.txt | keyhold: 1 windows (created Sun Nov 29 14:33:11 2026) | x2orch: 1 windows (created Sun Nov 29 14:33:14 2026)
+2026-11-29 14:33:16 RESTART 2 done: wsl --shutdown at 14:30:51, clock ratio 0.978, gate OK, intent resume
+2026-11-29 17:00:48 RESTART 3 requested: intent=resume; reason: clock 0.9439 after job 6 x2-1-b6
+2026-11-29 17:01:01 RESTART 3: wsl --shutdown at 17:00:48
+2026-11-29 17:03:05 RESTART 3: clock ratio 0.9746 (jobs/x2-clock.log)
+2026-11-29 17:03:06 docker 29.8.2
+2026-11-29 17:03:06 keyhold: keyhold started
+2026-11-29 17:03:07 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-29 17:04:03 gateway health: http 200
+2026-11-29 17:04:04 gate: ruoshi/feat-final-config 0f896fe clean; x2 settings: {} '' 8192 True 16384 0.2 200 6 False False  OK
+2026-11-29 17:04:07 x2-start.sh: clocksource: tsc | plan: jobs/x2-plan.txt | keyhold: 1 windows (created Sun Nov 29 17:03:07 2026) | x2orch: 1 windows (created Sun Nov 29 17:04:04 2026)
+2026-11-29 17:04:07 RESTART 3 done: wsl --shutdown at 17:00:48, clock ratio 0.9746, gate OK, intent resume
+2026-11-29 19:33:20 RESTART 4 requested: intent=resume; reason: clock 0.9402 after job 7 x2-1-b7
+2026-11-29 19:33:33 RESTART 4: wsl --shutdown at 19:33:20
+2026-11-29 19:35:38 RESTART 4: clock ratio 0.9713 (jobs/x2-clock.log)
+2026-11-29 19:35:39 docker 29.8.2
+2026-11-29 19:35:40 keyhold: keyhold started
+2026-11-29 19:35:40 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-29 19:36:36 gateway health: http 200
+2026-11-29 19:36:37 gate: ruoshi/feat-final-config 0f896fe clean; x2 settings: {} '' 8192 True 16384 0.2 200 6 False False  OK
+2026-11-29 19:36:40 x2-start.sh: clocksource: tsc | plan: jobs/x2-plan.txt | keyhold: 1 windows (created Sun Nov 29 19:35:40 2026) | x2orch: 1 windows (created Sun Nov 29 19:36:39 2026)
+2026-11-29 19:36:40 RESTART 4 done: wsl --shutdown at 19:33:20, clock ratio 0.9713, gate OK, intent resume

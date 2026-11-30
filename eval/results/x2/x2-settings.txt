@@ -1,0 +1,10 @@
+x2 runs settings, recorded 2026-11-29 01:44:35 CST
+commit: 0f896fe48b6b832c9829c8d79185b2859154dc28 fix(agent): end the task when a late request is rejected (branch ruoshi/feat-final-config); tests: 129 passed in 4.37s
+harbor --version: 0.24.0; venv freeze jobs/x2-env.txt (114 lines)
+Terminal-Bench task checkout: ~/terminal-bench-2-1 commit 7131e4375048a0e408a8fb404b5f499d726b695b, changed files 0, tasks with task.toml 89
+env file: base .env.op.local (no ENV_FILE), variable names: LLM_BASE_URL LLM_MODEL LLM_API_KEY LLM_MAX_TOKENS (AGENT_/LLM_REASONING_EFFORT lines: 0)
+settings check (dummy key): x2 settings: {} '' 8192 True 16384 0.2 200 6 False False  OK
+job config: scripts/run_full.sh subset -> harbor run ... -c configs/run.yaml (RUN_CONFIG unset); harbor --print-config for regex-log: agent_timeout_multiplier 2.0 agents[0].max_timeout_sec 1800.0 import_path agent.agent:BaselineAgent
+configs/run.yaml sha256 e52a550ccf311e25
+jobs: 1 trial per task, concurrency 2, one job at a time; plan jobs/x2-plan.txt; blocks jobs/x2-blocks-1.txt, jobs/x2-blocks-2.txt
+clocksource: tsc

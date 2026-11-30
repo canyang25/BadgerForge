@@ -1,0 +1,1 @@
+no reruns in x2 run 1 (no line for jobs x2-1-b* in jobs/x2-reruns.log, which was never created; no infrastructure failure, crash recovery or decision)

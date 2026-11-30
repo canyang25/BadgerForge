@@ -1,0 +1,18 @@
+CLOCK 2026-11-29 01:44:29 CST [restart 1 after wsl --shutdown (start of x2 run 1 (WSL restart before the run))] wsl 120.30 s / windows 121.75 s = ratio 0.9881 (+-0.0024); 1800 s limit = 1822 s real, 900 s = 911 s
+CLOCK 2026-11-29 01:46:44 CST [start of block 1 x2-1-b1] wsl 120.24 s / windows 122.15 s = ratio 0.9844 (+-0.0019); 1800 s limit = 1829 s real, 900 s = 914 s
+CLOCK 2026-11-29 04:07:22 CST [after job 1 x2-1-b1] wsl 120.24 s / windows 124.08 s = ratio 0.9691 (+-0.0018); 1800 s limit = 1857 s real, 900 s = 929 s
+CLOCK 2026-11-29 04:09:27 CST [start of block 2 x2-1-b2] wsl 120.21 s / windows 124.04 s = ratio 0.9691 (+-0.0016); 1800 s limit = 1857 s real, 900 s = 929 s
+CLOCK 2026-11-29 07:18:28 CST [after job 2 x2-1-b2] wsl 120.22 s / windows 124.98 s = ratio 0.9620 (+-0.0016); 1800 s limit = 1871 s real, 900 s = 936 s
+CLOCK 2026-11-29 07:20:34 CST [start of block 3 x2-1-b3] wsl 120.21 s / windows 124.95 s = ratio 0.9621 (+-0.0016); 1800 s limit = 1871 s real, 900 s = 935 s
+CLOCK 2026-11-29 09:36:54 CST [after job 3 x2-1-b3] wsl 120.22 s / windows 125.55 s = ratio 0.9576 (+-0.0016); 1800 s limit = 1880 s real, 900 s = 940 s
+CLOCK 2026-11-29 09:39:00 CST [start of block 4 x2-1-b4] wsl 120.20 s / windows 125.63 s = ratio 0.9568 (+-0.0015); 1800 s limit = 1881 s real, 900 s = 941 s
+CLOCK 2026-11-29 12:12:38 CST [after job 4 x2-1-b4] wsl 120.21 s / windows 126.19 s = ratio 0.9526 (+-0.0016); 1800 s limit = 1889 s real, 900 s = 945 s
+CLOCK 2026-11-29 12:14:44 CST [start of block 5 x2-1-b5] wsl 120.21 s / windows 126.17 s = ratio 0.9528 (+-0.0015); 1800 s limit = 1889 s real, 900 s = 945 s
+CLOCK 2026-11-29 14:30:44 CST [after job 5 x2-1-b5] wsl 120.21 s / windows 126.88 s = ratio 0.9474 (+-0.0016); 1800 s limit = 1900 s real, 900 s = 950 s
+CLOCK 2026-11-29 14:33:10 CST [restart 2 after wsl --shutdown (clock 0.9474 after job 5 x2-1-b5)] wsl 120.22 s / windows 122.93 s = ratio 0.9780 (+-0.0018); 1800 s limit = 1841 s real, 900 s = 920 s
+CLOCK 2026-11-29 14:35:19 CST [start of block 6 x2-1-b6] wsl 120.20 s / windows 124.62 s = ratio 0.9645 (+-0.0015); 1800 s limit = 1866 s real, 900 s = 933 s
+CLOCK 2026-11-29 17:00:42 CST [after job 6 x2-1-b6] wsl 120.22 s / windows 127.37 s = ratio 0.9439 (+-0.0016); 1800 s limit = 1907 s real, 900 s = 954 s
+CLOCK 2026-11-29 17:03:06 CST [restart 3 after wsl --shutdown (clock 0.9439 after job 6 x2-1-b6)] wsl 120.28 s / windows 123.41 s = ratio 0.9746 (+-0.0022); 1800 s limit = 1847 s real, 900 s = 923 s
+CLOCK 2026-11-29 17:06:12 CST [start of block 7 x2-1-b7] wsl 120.21 s / windows 125.70 s = ratio 0.9563 (+-0.0015); 1800 s limit = 1882 s real, 900 s = 941 s
+CLOCK 2026-11-29 19:33:18 CST [after job 7 x2-1-b7] wsl 120.22 s / windows 127.87 s = ratio 0.9402 (+-0.0016); 1800 s limit = 1915 s real, 900 s = 957 s
+CLOCK 2026-11-29 19:35:39 CST [restart 4 after wsl --shutdown (clock 0.9402 after job 7 x2-1-b7)] wsl 120.23 s / windows 123.78 s = ratio 0.9713 (+-0.0018); 1800 s limit = 1853 s real, 900 s = 927 s
