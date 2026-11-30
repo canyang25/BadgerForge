@@ -14,9 +14,9 @@ from lg_agent.graph import create_agent_graph
 from lg_agent.models import RunMetadata
 from lg_agent.observability import log_run
 
-MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "150"))
-MAX_WALL_CLOCK_SEC = int(os.environ.get("AGENT_MAX_WALL_CLOCK_SEC", "840"))
-COMMAND_TIMEOUT_SEC = int(os.environ.get("AGENT_COMMAND_TIMEOUT_SEC", "120"))
+MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "250"))
+MAX_WALL_CLOCK_SEC = int(os.environ.get("AGENT_MAX_WALL_CLOCK_SEC", "1500"))
+COMMAND_TIMEOUT_SEC = int(os.environ.get("AGENT_COMMAND_TIMEOUT_SEC", "600"))
 
 class LGAgent(BaseAgent):
     @staticmethod
@@ -45,16 +45,25 @@ class LGAgent(BaseAgent):
         )
         
         # Initialize state
+        initial_msg = HumanMessage(content=instruction)
+        initial_msg.additional_kwargs = {
+            "role": "User",
+            "duration_sec": 0.0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+        }
+        
         initial_state = {
-            "messages": [
-                HumanMessage(content=instruction)
-            ],
+            "messages": [initial_msg],
             "sender": "Supervisor",
             "next_agent": "",
             "finished": False,
+            "task_success": False,
             "input_tokens": 0,
             "output_tokens": 0,
+            "tokens_by_agent": {},
             "action_taken": False,
+            "worker_turn_budget": 20,
         }
         
         total_in_tokens = 0
@@ -81,8 +90,11 @@ class LGAgent(BaseAgent):
                     "turns": turn_count,
                     "finished": step.get("finished", False),
                     "messages": [
-                        {"role": "user" if isinstance(m, HumanMessage) else ("tool" if isinstance(m, ToolMessage) else "assistant"), "content": m.content}
-                        if hasattr(m, "content") else str(m)
+                        {
+                            "role": "user" if isinstance(m, HumanMessage) else ("tool" if isinstance(m, ToolMessage) else "assistant"),
+                            "content": m.content if hasattr(m, "content") else str(m),
+                            **({"name": m.name} if hasattr(m, "name") and m.name else {})
+                        }
                         for m in step.get("messages", [])
                     ],
                 }
@@ -96,8 +108,8 @@ class LGAgent(BaseAgent):
                     
             if current_state.get("finished"):
                 context.metadata["finished"] = True
-                final_status = "success"
-            else:
+                final_status = "success" if current_state.get("task_success", True) else "failed"
+            elif final_status == "running":
                 final_status = "max_turns_reached"
 
         except asyncio.TimeoutError:
@@ -121,6 +133,35 @@ class LGAgent(BaseAgent):
                     msg_dict["tool_call_id"] = msg.tool_call_id
                 if hasattr(msg, "name") and msg.name:
                     msg_dict["name"] = msg.name
+
+                kwargs = getattr(msg, "additional_kwargs", {}) or {}
+                role = kwargs.get("role")
+                if not role:
+                    if hasattr(msg, "name") and msg.name:
+                        role = msg.name
+                    elif isinstance(msg, HumanMessage):
+                        c = str(getattr(msg, "content", ""))
+                        if "Message from Supervisor" in c:
+                            role = "Supervisor"
+                        elif "SYSTEM WARNING" in c:
+                            role = "System"
+                        else:
+                            role = "User"
+                    elif isinstance(msg, ToolMessage):
+                        role = f"Tool ({getattr(msg, 'name', 'tool')})"
+                    elif isinstance(msg, AIMessage):
+                        role = "Assistant"
+                    else:
+                        role = msg.__class__.__name__
+
+                msg_dict["role"] = role
+                msg_dict["duration_sec"] = kwargs.get("duration_sec", 0.0)
+
+                in_tok = kwargs.get("input_tokens", 0)
+                out_tok = kwargs.get("output_tokens", 0)
+                msg_dict["input_tokens"] = in_tok
+                msg_dict["output_tokens"] = out_tok
+
                 trajectory.append(msg_dict)
 
             # Save trajectory.json directly into self.logs_dir for Harbor
@@ -154,6 +195,7 @@ class LGAgent(BaseAgent):
                 test_name=task_name,
                 total_input_tokens=total_in_tokens,
                 total_output_tokens=total_out_tokens,
+                tokens_by_agent=current_state.get("tokens_by_agent", {}),
                 execution_time_sec=exec_time,
                 final_status=final_status,
                 trajectory=trajectory,

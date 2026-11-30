@@ -8,6 +8,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 WORKSPACE_ROOT="$(pwd)"
 
+RUN_FOLDER="$(date +'%Y-%m-%d--%H-%M')"
+export OKF_RUN_FOLDER="${OKF_RUN_FOLDER:-$RUN_FOLDER}"
+
 # On the host, terminal-bench-2-1 is a sibling directory to BadgerForge
 DATASET_PATH="${WORKSPACE_ROOT}/../terminal-bench-2-1/tasks"
 
@@ -33,3 +36,7 @@ echo "Evaluating task: $TASK_NAME"
 # We set PYTHONPATH to the workspace root so harbor can find lg_agent.agent:LGAgent
 # We pass the dataset path with -p and filter for the specific task with -i
 PYTHONPATH="$WORKSPACE_ROOT" harbor run -p "$DATASET_PATH" -i "$TASK_NAME" -a lg_agent.agent:LGAgent "$@"
+
+python3 "$WORKSPACE_ROOT/generate_report.py"
+
+echo "Observability output: $WORKSPACE_ROOT/.okf/runs/$OKF_RUN_FOLDER"

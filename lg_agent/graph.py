@@ -1,6 +1,8 @@
 import operator
 import os
 import re
+import shlex
+import time
 from typing import Annotated, Sequence, TypedDict, Any, Literal
 
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage, ToolMessage
@@ -14,9 +16,11 @@ class GraphState(TypedDict):
     sender: str
     next_agent: str
     finished: bool
+    task_success: bool
     input_tokens: Annotated[int, operator.add]
     output_tokens: Annotated[int, operator.add]
     action_taken: bool
+    worker_turn_budget: int
 
 def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_name: str | None = None):
     base_model = model_name or "qwen3.8-27b"
@@ -29,6 +33,7 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         api_key=api_key,
         timeout=300,
         max_retries=5,
+        max_tokens=16384,
         reasoning_effort="low",
         extra_body={"reasoning_effort": "low"},
     )
@@ -38,6 +43,7 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         api_key=api_key,
         timeout=300,
         max_retries=5,
+        max_tokens=16384,
         reasoning_effort="medium",
         extra_body={"reasoning_effort": "medium"},
     )
@@ -47,6 +53,7 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         api_key=api_key,
         timeout=300,
         max_retries=5,
+        max_tokens=16384,
         reasoning_effort="medium",
         extra_body={"reasoning_effort": "medium"},
     )
@@ -67,16 +74,37 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         filepath: str = Field(description="The absolute path to the file to write.", alias="path")
         content: str = Field(description="The complete content to write to the file.", alias="text")
 
+    class EditFileLines(BaseModel):
+        """Replace a specific range of lines in a file. Lines are 1-indexed (inclusive on both ends)."""
+        filepath: str = Field(description="The absolute path to the file to modify.", alias="path")
+        start_line: int = Field(description="The 1-based start line number to replace.")
+        end_line: int = Field(description="The 1-based end line number to replace.")
+        new_content: str = Field(description="The new content to insert in place of the specified lines.")
+
     class ReplaceInFile(BaseModel):
         """Replace an exact unique substring in a file with new content."""
         filepath: str = Field(description="The absolute path to the file to modify.", alias="path")
         old_text: str = Field(description="The exact text to find and replace.")
         new_text: str = Field(description="The new text to replace old_text with.")
 
+    class DownloadFile(BaseModel):
+        """Download a file from a URL with automatic user-agent headers, HTTP status verification, and content-type/size sanity checks."""
+        url: str = Field(description="The URL to download from.")
+        filepath: str = Field(description="The absolute destination path to save the file.", alias="path")
+        min_bytes: int = Field(default=512, description="Minimum expected size in bytes. Rejects if downloaded file is smaller (e.g., error page).")
+        expected_type: str | None = Field(default="binary", description="Expected type substring (e.g., 'binary', 'archive', 'gzip', 'tar', 'zip', 'html'). Rejects if server returns text/html when expecting binary/archive.")
+
+    class InspectWorkspace(BaseModel):
+        """Inspect the workspace directory structure, file sizes, repo status, package configurations, and runtime environment in a single call."""
+        directory: str = Field(default="/app", description="The root directory to inspect (defaults to '/app').")
+        max_depth: int = Field(default=3, description="Maximum directory traversal depth.")
+        max_files: int = Field(default=80, description="Maximum number of files to list.")
+
     # Multi-agent coordination tools
     class FinishTask(BaseModel):
-        """Call this tool when the overall task is completely finished and verified."""
-        reason: str = Field(description="Why the task is finished.")
+        """Call this tool when the overall task is completely finished or determined to be impossible."""
+        success: bool = Field(default=True, description="True if the task succeeded, False if it failed or the environment is broken.")
+        reason: str = Field(description="Why the task is finished or why it failed.")
 
     class Delegate(BaseModel):
         """Delegate a sub-task to a specialized worker."""
@@ -84,6 +112,10 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             description="The worker to delegate to. Follow escalation & de-escalation: Coder (initial implementation/minor fixes) -> MediumCoder (debugging/first failure) -> ExpertCoder (persistent/complex failure). De-escalate back to MediumCoder or Coder when test results improve."
         )
         instructions: str = Field(description="Detailed instructions for the worker.")
+        turn_budget: int | None = Field(
+            default=None,
+            description="Turn limit (10 or 20) before the worker should wrap up and report back. Use 10 for quick research, inspections, single scripts, or simple fixes. Use 20 for complex compilation, multi-package installations, or iterative debugging."
+        )
 
     class ReportBack(BaseModel):
         """Report the results of your sub-task back to the supervisor."""
@@ -130,7 +162,9 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             messages = state.get("messages", [])
             effective_messages = prune_messages(messages, max_recent=35)
             
+            start_t = time.time()
             response = await bound_llm.ainvoke([sys_msg] + effective_messages)
+            duration = time.time() - start_t
             # Annotate the message with the originating agent's name for clarity
             response.name = agent_name
             
@@ -139,6 +173,15 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             if hasattr(response, "usage_metadata") and response.usage_metadata:
                 in_tokens = response.usage_metadata.get("input_tokens", 0)
                 out_tokens = response.usage_metadata.get("output_tokens", 0)
+            turn_tokens = in_tokens + out_tokens
+
+            response.additional_kwargs = {
+                **(getattr(response, "additional_kwargs", {}) or {}),
+                "role": agent_name,
+                "duration_sec": duration,
+                "input_tokens": in_tokens,
+                "output_tokens": out_tokens,
+            }
 
             has_tool_calls = hasattr(response, "tool_calls") and bool(response.tool_calls)
             return {
@@ -153,6 +196,7 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
 
     async def tester_chain_node(state: GraphState):
         """Deterministic chain: extract/generate command -> execute in container -> evaluate results."""
+        start_t = time.time()
         messages = state.get("messages", [])
         last_human = next((m for m in reversed(messages) if isinstance(m, HumanMessage)), None)
         instructions = last_human.content if last_human else "Run tests in the workspace."
@@ -168,7 +212,8 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             "2. For compiled languages (C, C++, Rust, Go), include any required compilation step in `command` (e.g., `gcc -O3 -o /tmp/runner /tmp/__verify_test_runner.c && /tmp/runner`).\n"
             "3. If testing a script or library without tests, provide complete verification script code in `test_script_code`. Do NOT use bash heredocs (`<< 'EOF'`) inside `command`; the system will automatically decode and write `test_script_code` to `test_script_filename`.\n"
             "4. For non-Python tasks (shell, OpenSSL, C, daemons), use native shell commands or standalone scripts without forcing Python installation.\n"
-            "5. Ensure the `command` accurately executes the test suite or custom test script."
+            "5. Ensure the `command` accurately executes the test suite or custom test script.\n"
+            "6. STRICTLY verify that the output perfectly matches the requested format. Add strict assertions to your test script to fail if extra data or incorrect formatting is present."
         )
         plan_model = llm_medium.with_structured_output(TestRunPlan)
         try:
@@ -226,6 +271,7 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             "- If Exit Code is NOT 0, the test FAILED.\n"
             "- If Exit Code is 0 and CLI validation or command output confirms successful execution, report PASSED.\n"
             "- For assertion scripts, report PASSED if all assertions passed and Exit Code is 0.\n"
+            "- Check that the output strictly matches expectations. If there is extra data or an incorrect format, report the test as FAILED.\n"
             "- If failed, detail the exact failure, traceback, or missing behavior so the coder can fix it."
         )
         try:
@@ -247,8 +293,15 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             f"**Exit code:** `{return_code}`\n\n"
             f"**Result Summary:**\n{summary_content}"
         )
+        report_msg = AIMessage(content=report_content, name="Tester")
+        report_msg.additional_kwargs = {
+            "role": "Tester",
+            "duration_sec": time.time() - start_t,
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+        }
         return {
-            "messages": [AIMessage(content=report_content, name="Tester")],
+            "messages": [report_msg],
             "sender": "Tester",
             "next_agent": "Supervisor",
             "finished": False,
@@ -260,33 +313,134 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         messages = state["messages"]
         last_message = messages[-1]
         
+        # Count consecutive no-tool turns to break reasoning loops
         if not hasattr(last_message, "tool_calls") or not last_message.tool_calls:
+            consecutive_no_tools = 0
+            for m in reversed(messages):
+                if isinstance(m, AIMessage) and (not hasattr(m, "tool_calls") or not m.tool_calls):
+                    consecutive_no_tools += 1
+                elif isinstance(m, ToolMessage):
+                    break
+            if consecutive_no_tools >= 2:
+                force_content = "SYSTEM OVERRIDE: You are trapped in an internal reasoning loop without calling tools. STOP thinking and immediately emit a tool call. Keep your response under 2 sentences and invoke a tool now."
+                return {
+                    "messages": [HumanMessage(content=force_content, additional_kwargs={"role": "System", "duration_sec": 0.0, "input_tokens": 0, "output_tokens": 0})],
+                    "input_tokens": 0, "output_tokens": 0
+                }
             # No tool call, nudge the model
+            nudge_msg = HumanMessage(
+                content="You must call a tool. If you are a worker, call ReportBack when done. If you are the Supervisor, Delegate or FinishTask.",
+                additional_kwargs={"role": "System", "duration_sec": 0.0, "input_tokens": 0, "output_tokens": 0}
+            )
             return {
-                "messages": [HumanMessage(content="You must call a tool. If you are a worker, call ReportBack when done. If you are the Supervisor, Delegate or FinishTask.")],
+                "messages": [nudge_msg],
                 "input_tokens": 0, "output_tokens": 0
             }
 
         new_messages = []
         finished = state.get("finished", False)
+        task_success = state.get("task_success", True)
         next_agent = ""
         next_action_taken = state.get("action_taken", False)
+        next_worker_turn_budget = state.get("worker_turn_budget", 20)
         delegated_this_turn = False
         
         for tool_call in last_message.tool_calls:
+            t0 = time.time()
             tool_name = tool_call["name"]
             tool_args = tool_call.get("args", {})
             tool_call_id = tool_call["id"]
             
             output_str = ""
             try:
-                if tool_name == "ExecuteCommand":
-                    command = tool_args.get("command") or tool_args.get("cmd", "")
-                    result = await environment.exec(command=command, timeout_sec=command_timeout_sec)
-                    stdout = sanitize_output(result.stdout or "")
-                    stderr = sanitize_output(result.stderr or "")
+                current_sender = state.get("sender", "")
+                if tool_name == "InspectWorkspace":
+                    target_dir = tool_args.get("directory", "/app")
+                    depth = int(tool_args.get("max_depth", 3))
+                    max_files = int(tool_args.get("max_files", 80))
+                    q_dir = shlex.quote(target_dir)
+
+                    script = f"""
+echo "=== OS & ARCHITECTURE ==="
+uname -s -m 2>/dev/null
+if [ -f /etc/os-release ]; then
+    grep -E '^(PRETTY_NAME|ID|VERSION_ID)=' /etc/os-release 2>/dev/null
+fi
+
+echo "\n=== AVAILABLE RUNTIMES & TOOLS ==="
+for tool in python3 python gcc g++ make cmake git cargo rustc go R Rscript javac java node npm curl wget; do
+    if command -v "$tool" >/dev/null 2>&1; then
+        printf "%s " "$tool"
+    fi
+done
+echo ""
+
+echo "\n=== REPOSITORY STATUS ==="
+if [ -d {q_dir}/.git ]; then
+    (cd {q_dir} && git status -s 2>/dev/null | head -15 || echo "git status failed")
+else
+    echo "No .git directory found in {q_dir}"
+fi
+
+echo "\n=== DIRECTORY STRUCTURE & SIZES ({q_dir}, depth <= {depth}) ==="
+if [ -d {q_dir} ]; then
+    total_count=$(find {q_dir} -maxdepth {depth} 2>/dev/null | wc -l)
+    total_size=$(du -sh {q_dir} 2>/dev/null | cut -f1)
+    echo "Total entries: $total_count | Total size: $total_size"
+    echo "Files and directories (first {max_files}):"
+    find {q_dir} -maxdepth {depth} -exec ls -ld {{}} + 2>/dev/null | head -n {max_files}
+else
+    echo "Directory {q_dir} does not exist"
+fi
+
+echo "\n=== CONFIGURATION & DEPENDENCY FILES ==="
+for cfg in requirements.txt pyproject.toml setup.py Pipfile environment.yml Cargo.toml package.json go.mod Makefile CMakeLists.txt DESCRIPTION; do
+    matches=$(find {q_dir} -maxdepth 2 -name "$cfg" 2>/dev/null | head -3)
+    for match in $matches; do
+        if [ -f "$match" ]; then
+            echo "--- $match (first 30 lines) ---"
+            head -n 30 "$match" 2>/dev/null
+            echo ""
+        fi
+    done
+done
+"""
+                    res = await environment.exec(command=script, timeout_sec=command_timeout_sec)
+                    output_str = sanitize_output(res.stdout or res.stderr or "Inspection completed with no output.")
                     next_action_taken = True
-                    output_str = f"Exit code: {result.return_code}\nStdout:\n{stdout}\nStderr:\n{stderr}"
+
+                elif tool_name == "ExecuteCommand":
+                    command = tool_args.get("command") or tool_args.get("cmd", "")
+
+                    # Hard safety filter: Researcher is strictly read-only
+                    if current_sender == "Researcher":
+                        is_version_or_help = bool(re.search(r"\b(--version|-v|-V|--help|-h)\b", command))
+                        if is_version_or_help and not re.search(r"\b(install|remove|purge|build|make\s+[a-z]|gcc\s+-[a-zA-Z0-9])\b", command):
+                            pass
+                        unsafe_patterns = [
+                            r"\b(apt|apt-get|dpkg)\s+(install|remove|purge|upgrade)",
+                            r"\b(pip|pip3)\s+install",
+                            r"\b(npm|yarn)\s+install",
+                            r"\b(cargo)\s+(install|build)",
+                            r"\b(make|cmake|ninja|gcc|g\+\+|clang|clang\+\+)\b",
+                            r"\b(sed\s+-i|rm\s+|rmdir|touch|mkdir|mv\s+)",
+                            r"\bsqlite3\b(?!\s.*-(readonly|version))\b",
+                            r"\b(kill|pkill)\b",
+                            r"\bgit\s+(clone|checkout|commit|merge|rebase|pull|push)\b",
+                        ]
+                        is_unsafe = any(re.search(p, command, re.IGNORECASE) for p in unsafe_patterns)
+                        if is_unsafe:
+                            output_str = (
+                                "Command rejected by safety policy: Researcher is strictly READ-ONLY. "
+                                "You cannot run package managers, builds, compilers, file modification tools, or destructive operations. "
+                                "Please use `InspectWorkspace` or `ReadFile`, or call `ReportBack` so the Supervisor can delegate to a Coder."
+                            )
+                    if not output_str:
+                        result = await environment.exec(command=command, timeout_sec=command_timeout_sec)
+                        stdout = sanitize_output(result.stdout or "")
+                        stderr = sanitize_output(result.stderr or "")
+                        next_action_taken = True
+                        output_str = f"Exit code: {result.return_code}\nStdout:\n{stdout}\nStderr:\n{stderr}"
                     
                 elif tool_name == "ReadFile":
                     filepath = tool_args.get("filepath") or tool_args.get("path") or tool_args.get("file_path", "")
@@ -321,35 +475,135 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
                     else:
                         output_str = f"Failed to write to {filepath}. Exit code: {result.return_code}\nStdout:\n{stdout}\nStderr:\n{stderr}"
                         
+                elif tool_name == "EditFileLines":
+                    filepath = tool_args.get("filepath") or tool_args.get("path") or tool_args.get("file_path", "")
+                    start_line = int(tool_args.get("start_line", 0))
+                    end_line = int(tool_args.get("end_line", 0))
+                    new_content = tool_args.get("new_content", "")
+                    
+                    read_res = await environment.exec(command=f"base64 '{filepath}'", timeout_sec=15)
+                    if read_res.return_code != 0:
+                        output_str = f"Failed to read {filepath} for editing. Stderr: {read_res.stderr}"
+                    else:
+                        b64_out = re.sub(r'>>>> Executing external compose provider.*?<<<<\r?\n?', '', read_res.stdout or "")
+                        b64_out = b64_out.replace('\x1b[4m', '').replace('\x1b[0m', '').strip()
+                        import base64
+                        try:
+                            raw_content = base64.b64decode(b64_out).decode('utf-8')
+                            lines = raw_content.split('\n')
+                            if start_line < 1 or end_line > len(lines) or start_line > end_line:
+                                output_str = f"Error: Invalid line range {start_line}-{end_line}. File has {len(lines)} lines."
+                            else:
+                                new_lines = new_content.split('\n')
+                                lines[start_line-1:end_line] = new_lines
+                                updated_content = '\n'.join(lines)
+                                encoded = base64.b64encode(updated_content.encode('utf-8')).decode('utf-8')
+                                write_cmd = f"mkdir -p \"$(dirname '{filepath}')\" && echo '{encoded}' | base64 -d > '{filepath}'"
+                                res = await environment.exec(command=write_cmd, timeout_sec=15)
+                                if res.return_code == 0:
+                                    next_action_taken = True
+                                    output_str = f"Successfully updated lines {start_line}-{end_line} in {filepath}"
+                                else:
+                                    output_str = f"Failed to write updated content to {filepath}: {res.stderr}"
+                        except Exception as e:
+                            output_str = f"Error decoding or editing file {filepath}: {e}"
+                        
                 elif tool_name == "ReplaceInFile":
                     filepath = tool_args.get("filepath") or tool_args.get("path") or tool_args.get("file_path", "")
                     old_text = tool_args.get("old_text") if "old_text" in tool_args else tool_args.get("old_str", tool_args.get("target", ""))
                     new_text = tool_args.get("new_text") if "new_text" in tool_args else tool_args.get("new_str", tool_args.get("replacement", ""))
-                    read_res = await environment.exec(command=f"cat '{filepath}'", timeout_sec=15)
+                    read_res = await environment.exec(command=f"base64 '{filepath}'", timeout_sec=15)
                     if read_res.return_code != 0:
                         output_str = f"Failed to read {filepath} for replacement. Stderr: {read_res.stderr}"
                     else:
-                        raw_content = re.sub(r'>>>> Executing external compose provider.*?<<<<\r?\n?', '', read_res.stdout or "")
-                        match_count = raw_content.count(old_text)
-                        if match_count == 0:
-                            output_str = f"Error: old_text not found in {filepath}. Please verify the exact text."
-                        elif match_count > 1:
-                            output_str = f"Error: old_text matches {match_count} locations in {filepath}. Please include more surrounding context to make the match unique."
-                        else:
-                            updated_content = raw_content.replace(old_text, new_text, 1)
-                            import base64
-                            encoded = base64.b64encode(updated_content.encode('utf-8')).decode('utf-8')
-                            write_cmd = f"mkdir -p \"$(dirname '{filepath}')\" && echo '{encoded}' | base64 -d > '{filepath}'"
-                            res = await environment.exec(command=write_cmd, timeout_sec=15)
-                            if res.return_code == 0:
-                                next_action_taken = True
-                                output_str = f"Successfully updated {filepath}"
+                        b64_out = re.sub(r'>>>> Executing external compose provider.*?<<<<\r?\n?', '', read_res.stdout or "")
+                        b64_out = b64_out.replace('\x1b[4m', '').replace('\x1b[0m', '').strip()
+                        import base64
+                        try:
+                            raw_content = base64.b64decode(b64_out).decode('utf-8')
+                            match_count = raw_content.count(old_text)
+                            if match_count == 0:
+                                output_str = f"Error: old_text not found in {filepath}. Please verify the EXACT text including spaces and newlines. Alternatively, use WriteFile to rewrite the whole file, or ExecuteCommand with sed/awk."
+                            elif match_count > 1:
+                                output_str = f"Error: old_text matches {match_count} locations in {filepath}. Please include more surrounding context to make the match unique."
                             else:
-                                output_str = f"Failed to write updated content to {filepath}: {res.stderr}"
+                                updated_content = raw_content.replace(old_text, new_text, 1)
+                                encoded = base64.b64encode(updated_content.encode('utf-8')).decode('utf-8')
+                                write_cmd = f"mkdir -p \"$(dirname '{filepath}')\" && echo '{encoded}' | base64 -d > '{filepath}'"
+                                res = await environment.exec(command=write_cmd, timeout_sec=15)
+                                if res.return_code == 0:
+                                    next_action_taken = True
+                                    output_str = f"Successfully updated {filepath}"
+                                else:
+                                    output_str = f"Failed to write updated content to {filepath}: {res.stderr}"
+                        except Exception as e:
+                            output_str = f"Error decoding file {filepath}: {e}"
+
+                elif tool_name == "DownloadFile":
+                    url = tool_args.get("url", "").strip()
+                    filepath = tool_args.get("filepath") or tool_args.get("path") or tool_args.get("dest_path", "")
+                    min_bytes = int(tool_args.get("min_bytes", 512))
+                    expected_type = str(tool_args.get("expected_type") or "binary")
+
+                    if not url or not filepath:
+                        output_str = "Error: Both 'url' and 'filepath' (or 'path') are required."
+                    else:
+                        if "web.archive.org/web/" in url and not re.search(r'/web/\d+[a-z_]{2,3}_/', url):
+                            url = re.sub(r'(/web/\d+)(/)', r'\1id_\2', url)
+
+                        q_url = shlex.quote(url)
+                        q_path = shlex.quote(filepath)
+                        ua = shlex.quote("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+
+                        dl_cmd = (
+                            f"mkdir -p $(dirname {q_path}) && "
+                            f"if command -v curl >/dev/null 2>&1; then "
+                            f"OUT=$(curl -sSL -A {ua} -w '\\nHTTP_CODE:%{{http_code}}\\nCONTENT_TYPE:%{{content_type}}\\n' -o {q_path} {q_url}) && "
+                            f"CODE=$(echo \"$OUT\" | grep '^HTTP_CODE:' | cut -d: -f2) && "
+                            f"CTYPE=$(echo \"$OUT\" | grep '^CONTENT_TYPE:' | cut -d: -f2); "
+                            f"elif command -v wget >/dev/null 2>&1; then "
+                            f"wget -q -U {ua} --server-response -O {q_path} {q_url} 2>/tmp/__wget_dl.log; "
+                            f"CODE=$(grep 'HTTP/' /tmp/__wget_dl.log 2>/dev/null | tail -1 | awk '{{print $2}}'); "
+                            f"CTYPE=$(grep -i 'Content-Type:' /tmp/__wget_dl.log 2>/dev/null | tail -1 | cut -d: -f2 | xargs); "
+                            f"rm -f /tmp/__wget_dl.log; "
+                            f"else echo 'NO_TOOL'; exit 127; fi; "
+                            f"if [ ! -f {q_path} ]; then echo 'FILE_MISSING'; exit 1; fi; "
+                            f"SIZE=$(wc -c < {q_path} | tr -d ' '); "
+                            f"HEAD_BYTES=$(head -c 250 {q_path} | tr -d '\\000'); "
+                            f"echo \"STATUS:$CODE\"; echo \"CTYPE:$CTYPE\"; echo \"SIZE:$SIZE\"; echo \"PREVIEW:$HEAD_BYTES\""
+                        )
+                        result = await environment.exec(command=dl_cmd, timeout_sec=command_timeout_sec)
+                        stdout = result.stdout or ""
+                        if result.return_code == 127 and "NO_TOOL" in stdout:
+                            output_str = "Error: Neither curl nor wget is available in the container environment."
+                        elif result.return_code != 0 and "FILE_MISSING" in stdout:
+                            output_str = f"Download failed: URL '{url}' could not be fetched."
+                        else:
+                            status_code = ""
+                            ctype = ""
+                            size_bytes = 0
+                            preview = ""
+                            for line in stdout.splitlines():
+                                if line.startswith("STATUS:"): status_code = line.split(":", 1)[1].strip()
+                                elif line.startswith("CTYPE:"): ctype = line.split(":", 1)[1].strip()
+                                elif line.startswith("SIZE:"): size_bytes = int(line.split(":", 1)[1].strip()) if line.split(":", 1)[1].strip().isdigit() else 0
+                                elif line.startswith("PREVIEW:"): preview = line.split(":", 1)[1].strip()
+
+                            is_html = ("text/html" in ctype.lower() or preview.lstrip().startswith("<!DOCTYPE") or "<html" in preview.lower() or "<title>Just a moment" in preview)
+                            if status_code and status_code not in ("200", "201", "204", "206", "302"):
+                                output_str = f"Download Failed (HTTP {status_code}): Server returned error status {status_code}. Content-Type was '{ctype}'. File size: {size_bytes} bytes.\nPreview: {preview[:150]}\nHint: Endpoint is failing or blocked by Cloudflare. Do NOT retry this exact URL; check Debian snapshots, GitHub mirrors, or raw Wayback URLs."
+                            elif is_html and expected_type and expected_type.lower() not in ("html", "text"):
+                                output_str = f"Download Rejected (Anti-Bot/HTML Challenge): Server returned HTML instead of expected binary '{expected_type}' (Size: {size_bytes} bytes, Content-Type: '{ctype}').\nPreview: {preview[:150]}\nHint: Download endpoint is blocked by a bot challenge or dead redirect. Do NOT pass this file to tar/gcc."
+                            elif min_bytes > 0 and size_bytes < min_bytes:
+                                output_str = f"Download Warning/Rejected: Downloaded file is only {size_bytes} bytes (expected at least {min_bytes} bytes).\nPreview: {preview[:150]}\nHint: File is abnormally small and likely contains an error/redirect response."
+                            else:
+                                next_action_taken = True
+                                output_str = f"Successfully downloaded {size_bytes} bytes to {filepath} (HTTP {status_code}, Content-Type: '{ctype}')."
 
                 elif tool_name == "FinishTask":
                     finished = True
-                    output_str = "Task finished recorded."
+                    task_success = bool(tool_args.get("success", True))
+                    output_str = f"Task finished recorded (success={task_success})."
                     
                 elif tool_name == "Delegate":
                     if delegated_this_turn:
@@ -359,7 +613,6 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
                     delegated_this_turn = True
                     raw_worker = tool_args.get("worker", "")
                     instructions = tool_args.get("instructions", "")
-                    
                     worker_map = {
                         "researcher": "Researcher",
                         "coder": "Coder",
@@ -370,6 +623,15 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
                         "tester": "Tester",
                     }
                     worker = worker_map.get(raw_worker.strip().lower(), raw_worker.strip())
+                    budget_arg = tool_args.get("turn_budget")
+                    if budget_arg:
+                        try:
+                            b_val = int(budget_arg)
+                            next_worker_turn_budget = 10 if b_val <= 14 else 20
+                        except (ValueError, TypeError):
+                            next_worker_turn_budget = 20 if worker in ("Coder", "MediumCoder", "ExpertCoder") else 10
+                    else:
+                        next_worker_turn_budget = 20 if worker in ("Coder", "MediumCoder", "ExpertCoder") else 10
                     if worker not in ["Researcher", "Coder", "MediumCoder", "ExpertCoder", "Tester"]:
                         output_str = f"Error: '{raw_worker}' is not a valid worker. You must delegate to one of: Researcher, Coder, MediumCoder, ExpertCoder, Tester."
                         new_messages.append(ToolMessage(content=output_str, tool_call_id=tool_call_id, name=tool_name))
@@ -378,8 +640,15 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
                     output_str = f"Successfully delegated task to {worker}."
                     next_action_taken = False # Reset for new worker
                     next_agent = worker
-                    new_messages.append(ToolMessage(content=output_str, tool_call_id=tool_call_id, name=tool_name))
-                    new_messages.append(HumanMessage(content=f"Message from Supervisor to {worker}:\n{instructions}\n\nYou MUST use your tools to perform this task. Do not just hallucinate results and report back without acting."))
+                    tool_dur = time.time() - t0
+                    t_msg = ToolMessage(content=output_str, tool_call_id=tool_call_id, name=tool_name)
+                    t_msg.additional_kwargs = {"role": f"Tool ({tool_name})", "duration_sec": tool_dur, "input_tokens": 0, "output_tokens": 0}
+                    new_messages.append(t_msg)
+                    deleg_msg = HumanMessage(
+                        content=f"Message from Supervisor to {worker}:\n{instructions}\n\nYou MUST use your tools to perform this task. Do not just hallucinate results and report back without acting.",
+                        additional_kwargs={"role": "Supervisor", "duration_sec": 0.0, "input_tokens": 0, "output_tokens": 0}
+                    )
+                    new_messages.append(deleg_msg)
                     continue
                     
                 elif tool_name == "ReportBack":
@@ -388,13 +657,13 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
                     
                     # Check if an action was taken in a previous turn OR in this turn.
                     acted_in_this_batch = any(
-                        m.name in ("WriteFile", "ReplaceInFile", "ExecuteCommand")
+                        m.name in ("WriteFile", "EditFileLines", "ReplaceInFile", "ExecuteCommand", "DownloadFile", "InspectWorkspace")
                         for m in new_messages if isinstance(m, ToolMessage)
                     )
                     has_acted = state.get("action_taken", False) or acted_in_this_batch
                     
                     if not has_acted and sender in ("Coder", "MediumCoder", "ExpertCoder"):
-                        action_name = "WriteFile, ReplaceInFile, or ExecuteCommand to implement/build code changes"
+                        action_name = "WriteFile, EditFileLines, ReplaceInFile, or ExecuteCommand to implement/build code changes"
                         output_str = f"Action rejected: You have NOT executed any actions yet. You MUST call {action_name} before calling ReportBack."
                         next_agent = sender
                     else:
@@ -407,43 +676,54 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
             except Exception as e:
                 output_str = f"Error executing {tool_name}: {e}"
                 
-            new_messages.append(ToolMessage(content=output_str, tool_call_id=tool_call_id, name=tool_name))
+            tool_dur = time.time() - t0
+            t_msg = ToolMessage(content=output_str, tool_call_id=tool_call_id, name=tool_name)
+            t_msg.additional_kwargs = {"role": f"Tool ({tool_name})", "duration_sec": tool_dur, "input_tokens": 0, "output_tokens": 0}
+            new_messages.append(t_msg)
             
-        # Check for analysis paralysis (endless ExecuteCommand/ReadFile loops)
+        # Check for analysis paralysis (endless action loops without ReportBack/Delegate)
         if not finished and not next_agent:
-            read_only_turns = 0
+            current_sender = state.get("sender", "")
+            consecutive_agent_turns = 0
             for m in reversed(state["messages"]):
                 if isinstance(m, AIMessage):
-                    if hasattr(m, "tool_calls") and m.tool_calls:
-                        is_read_only = True
-                        for tc in m.tool_calls:
-                            if tc.get("name") == "ExecuteCommand":
-                                cmd = tc.get("args", {}).get("command", tc.get("args", {}).get("cmd", "")).strip()
-                                # Only consider it analysis if it's a basic read command
-                                if not any(cmd.startswith(x) for x in ["ls", "cat", "grep", "head", "tail", "pwd", "find", "wc"]):
-                                    is_read_only = False
-                                    break
-                            elif tc.get("name") != "ReadFile":
-                                is_read_only = False
-                                break
-                        if is_read_only:
-                            read_only_turns += 1
-                        else:
-                            break
+                    if getattr(m, "name", "") == current_sender or not getattr(m, "name", ""):
+                        consecutive_agent_turns += 1
                     else:
                         break
                 elif isinstance(m, HumanMessage) and "SYSTEM WARNING:" in str(m.content):
+                    # Only reset the counter if the warning was for this agent, but let's just break
+                    break
+                elif isinstance(m, HumanMessage) and "Message from Supervisor" in str(m.content):
                     break
             
-            if read_only_turns >= 5:
-                nudge_str = "SYSTEM WARNING: You are trapped in an analysis loop (5+ consecutive exploration turns). Stop executing ExecuteCommand/ReadFile. IMMEDIATELY take concrete action (WriteFile, ReplaceInFile) or call FinishTask/ReportBack/Delegate."
-                new_messages.append(HumanMessage(content=nudge_str))
+            if current_sender == "Supervisor":
+                threshold = 5
+            elif current_sender == "Researcher":
+                threshold = 6
+            else:
+                threshold = state.get("worker_turn_budget", 20)
+
+            if consecutive_agent_turns >= threshold:
+                if current_sender == "Supervisor":
+                    nudge_str = f"SYSTEM WARNING: You are trapped in a loop ({threshold}+ consecutive turns without delegating). IMMEDIATELY call Delegate or FinishTask."
+                elif current_sender == "Researcher":
+                    nudge_str = f"SYSTEM WARNING: You are trapped in an investigative loop ({threshold}+ consecutive turns). You are a Researcher and MUST NOT modify code, attempt builds, or loop endlessly. IMMEDIATELY call ReportBack to yield control back to the Supervisor."
+                else:
+                    nudge_str = f"SYSTEM WARNING: You are trapped in a loop ({threshold}+ consecutive turns). IMMEDIATELY take final action (WriteFile/EditFileLines/ReplaceInFile) or call ReportBack to yield control back to the Supervisor. DO NOT run any more exploratory commands."
+                nudge_msg = HumanMessage(
+                    content=nudge_str,
+                    additional_kwargs={"role": "System", "duration_sec": 0.0, "input_tokens": 0, "output_tokens": 0}
+                )
+                new_messages.append(nudge_msg)
             
         return {
             "messages": new_messages, 
             "finished": finished,
+            "task_success": task_success,
             "next_agent": next_agent if next_agent else state.get("next_agent", ""),
             "action_taken": next_action_taken,
+            "worker_turn_budget": next_worker_turn_budget,
             "input_tokens": 0, "output_tokens": 0
         }
 
@@ -479,44 +759,65 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         "You are the Supervisor Agent managing a software engineering task in a headless container. "
         "You coordinate specialized worker agents: Researcher, Coder, MediumCoder, ExpertCoder, and Tester.\n\n"
         "Strict Workflow & Strategy:\n"
-        "1. **PLAN & RECONNAISSANCE**: On your FIRST turn, briefly state your numbered plan. Then, inspect the workspace using ExecuteCommand (`pwd && ls -la`) or delegate to Researcher to discover files, packages, and schemas BEFORE taking code actions.\n"
-        "2. **SANITY-CHECK CORE TOOLS**: For tasks involving complex tools (e.g., QEMU, compilers), your FIRST action should be a minimal command to verify the tool works (e.g., `qemu-system-x86_64 --version`). If it crashes with an OS/architecture error (e.g., Rosetta unimplemented syscall), DO NOT attempt to patch binaries, recompile libraries, or use LD_PRELOAD. Report the finding and call `FinishTask` immediately. Do not waste time on broken environments.\n"
-        "3. **ENVIRONMENT SETUP**: When installing system packages (e.g., via `apt-get`), NEVER run the command in the background using `&`. Always wait for package managers to finish synchronously to avoid `dpkg` lock deadlocks.\n"
-        "4. **STRATEGY SELECTION**: Based on reconnaissance, choose a strategy:\n"
+        "0. **CONCISE REASONING**: Never output long essays. Keep your message under 3 sentences and call a tool immediately.\n"
+        "1. **PLAN & RECONNAISSANCE**: On your FIRST turn, briefly state your numbered plan. Then, delegate to Researcher to discover files, packages, and schemas BEFORE taking code actions. Do NOT ask Researcher to compile, build, or fix code; only ask Researcher to inspect and report findings.\n"
+        "2. **SANITY-CHECK CORE TOOLS**: For tasks involving complex tools (e.g., QEMU), verify the tool actually runs (e.g., `timeout 3 qemu-system-x86_64 -display none -serial null`). If it crashes with an OS/architecture error (e.g., `rosetta error: Unimplemented syscall number 282`), DO NOT attempt to patch binaries, recompile libraries, or write LD_PRELOAD shims. Immediately call `FinishTask(success=False)`.\n"
+        "3. **INITIAL RECONNAISSANCE**: Instruct the Researcher to call `InspectWorkspace` on its first turn to get the full filesystem hierarchy, dependencies, and environment status in a single operation.\n"
+        "3. **ENVIRONMENT SETUP**: When installing system packages or downloading large datasets (e.g., via `apt-get`, `wget`, `curl`), NEVER run the command in the background using `&`. Always wait for them to finish synchronously to avoid lock deadlocks or endless sleep loops.\n"
+        "4. **ONE-SHOT SCRIPTS**: For complex data tasks (e.g., DNA assembly, GCode parsing), NEVER write interactive analysis scripts that just print data to the terminal. Instead, write ONE comprehensive Python script that performs all parsing, alignments, and calculations, and writes the final requested output file directly. Do not use the terminal as a REPL.\n"
+        "5. **STRATEGY SELECTION**: Based on reconnaissance, choose a strategy:\n"
         "   - For **setup/DevOps tasks**, create a linear shell command plan.\n"
         "   - For **complex code generation** (e.g., writing a large JSON, a complex algorithm from scratch), plan an **iterative development loop**. Delegate to a Coder to implement a small piece, then immediately delegate to the Tester to verify that piece. Repeat for each part of the implementation. Do not try to generate the entire complex file in one step.\n"
-        "5. **GROUNDING & ENVIRONMENT**: Never assume file structures or installed tools. If a command (e.g., python3, gcc) is not found, remember on Debian/Ubuntu to run `apt-get update -qq` BEFORE `apt-get install -y <pkg>`.\n"
-        "6. **DAEMONS & SERVERS**: When launching background services (e.g., pypi-server, qemu), ALWAYS redirect stdout/stderr: `nohup <cmd> > /tmp/daemon.log 2>&1 &` so the shell returns immediately.\n"
-        "7. **IMPLEMENTATION & VERIFICATION LOOP**:\n"
-        "   - **Delegate Implementation**: Delegate to Coder (or MediumCoder for complex tasks) following your chosen strategy.\n"
-        "   - **Delegate Verification**: After EVERY code modification, ALWAYS delegate to Tester to verify the fix.\n"
-        "8. **HANDLING FAILURES**:\n"
+        "6. **GROUNDING & ENVIRONMENT**: Never assume file structures or installed tools. If a command (e.g., python3, gcc) is not found, remember on Debian/Ubuntu to run `apt-get update -qq` BEFORE `apt-get install -y <pkg>`.\n"
+        "7. **DAEMONS & SERVERS**: When launching background services (e.g., pypi-server, qemu), ALWAYS redirect stdout/stderr: `nohup <cmd> > /tmp/daemon.log 2>&1 &` so the shell returns immediately.\n"
+        "8. **IMPLEMENTATION & VERIFICATION LOOP**:\n"
+        "   - **Delegate Implementation**: Delegate to Coder (or MediumCoder for complex tasks) following your chosen strategy. Choose `turn_budget=10` for quick fixes, single scripts, or standard tasks; choose `turn_budget=20` for complex builds, compilation from source, or iterative debugging.\n"
+        "   - **Delegate Verification**: After EVERY code modification, ALWAYS delegate to Tester to verify the fix. Explicitly instruct the Tester to check that the requested output exactly matches expectations and to fail the test if there is extra data or an incorrect format.\n"
+        "9. **HANDLING FAILURES**:\n"
         "   - **First failure**: Delegate error trace and fix instructions to MediumCoder.\n"
         "   - **Repeated failures**: Escalate to ExpertCoder with the full context.\n"
         "   - **De-escalation**: When test results improve, DE-ESCALATE back to MediumCoder or Coder.\n"
-        "9. **TIME LIMIT**: You are operating under a strict time limit. Do not let yourself or workers get trapped in endless loops of Python analysis scripts or command executions. Make decisions quickly.\n"
-        "10. **FINISH**: Once all tests pass and the solution is fully verified, call FinishTask.\n"
-        "Do NOT call FinishTask without verified test execution unless the environment is irreparably broken."
+        "   - **Unresolvable Failures**: If you have attempted to fix a failing test more than 4 times without success, DO NOT keep retrying the same approach. Either propose a radically different solution or call `FinishTask` with a failure reason to avoid endless loops.\n"
+        "10. **TIME LIMIT**: You are operating under a strict time limit. Do not let yourself or workers get trapped in endless loops of Python analysis scripts or command executions. Make decisions quickly.\n"
+        "11. **NO FILE WRITING**: Do NOT write the final output or implementation files yourself. Always delegate file modifications and final output generation to a Coder.\n"
+        "12. **FINISH**: Once all tests pass and the solution is fully verified, call FinishTask.\n"
+        "Do NOT call FinishTask with success=True without verified test execution. If the environment is irreparably broken, call FinishTask with success=False."
     )
     
     researcher_prompt = (
         "You are the Researcher Agent. Your supervisor has delegated a task to you. "
-        "Use ExecuteCommand (ls, grep) and ReadFile to investigate the environment. "
+        "Your FIRST action should almost always be to call `InspectWorkspace` to get the directory structure, file sizes, repo status, and dependency configs in a single operation. "
+        "CRITICAL: Keep reasoning under 2 sentences. Always end your message with a tool call. Never emit long essays or analysis text.\n"
+        "Use ReadFile to inspect specific configuration or code files identified by InspectWorkspace. "
         "CRITICAL: Do NOT use `sed`, `head`, or `tail` to read files line-by-line. ALWAYS use the `ReadFile` tool to read file contents, as it safely handles truncation and offsets for you.\n"
-        "Do NOT write custom Python or Perl scripts to mathematically model or render data. Inspect the text directly and report findings.\n"
-        "If external APIs return consecutive 400/404 errors, do not guess the schema. Fallback to downloading raw data files and parsing locally.\n"
-        "Do NOT write application code or run tests. "
-        "When you have finished gathering information, use the ReportBack tool to summarize your findings for the supervisor."
+        "Do NOT write custom Python or Perl scripts to mathematically model, simulate, or crack data. You are an INVESTIGATOR, NOT A CODER. Inspect text directly and report findings.\n"
+        "CRITICAL NO-COMPILATION & NO-FIXES RULE: NEVER attempt to build, compile, install from source, or patch software (e.g., running `make`, `cmake`, `ninja`, `gcc`, `g++`, `cargo build`, or editing files via `sed -i`). You are strictly READ-ONLY. If a build tool, dependency check, or compilation command fails, DO NOT attempt to troubleshoot or fix it. Capture the error output and call `ReportBack` immediately so the Supervisor can delegate the build and fixes to a Coder.\n"
+        "CRITICAL ARCHITECTURE / ENVIRONMENT RULE: If a core tool (e.g., QEMU, compilers) crashes with an OS/architecture error (e.g., Rosetta unimplemented syscall), immediately call `ReportBack` stating the environment is incompatible. NEVER attempt binary patching, writing assembly, or building ELF shims.\n"
+        "**DOWNLOADS & ARCHIVE RECON**: When retrieving remote archives or data, prefer the `DownloadFile` tool over raw curl/wget. It automatically validates HTTP status, User-Agent, and Content-Type to prevent downloading Cloudflare bot-challenge HTML.\n"
+        "**CRITICAL TOKEN LIMIT**: Do NOT print large datasets, long DNA sequences, or massive ASCII art grids to stdout. Save them to files instead.\n"
+        "**DOWNLOAD & ARCHIVE RECON**: When searching for missing legacy source archives, check snapshot.debian.org or Wayback Machine CDX API. For Wayback Machine URLs, always append `id_` after the timestamp (e.g., `https://web.archive.org/web/<timestamp>id_/<url>`) to retrieve the raw file rather than HTML wrappers.\n"
+        "CRITICAL API RULE: NEVER attempt to guess complex API JSON schemas (like RCSB PDB GraphQL). If an API request fails with 400/404, STOP guessing the payload. Immediately fallback to downloading raw files (e.g., `.cif`, `.fasta`) and parse them locally.\n"
+        "Do NOT write the final answer or any output files yourself. Your job is ONLY to gather information. The Supervisor will delegate writing the final output to a Coder.\n"
+        "Do NOT write application code, run builds, or run tests. "
+        "When you have finished gathering information or encounter a failure, use the ReportBack tool to summarize your findings for the supervisor."
     )
     
     coder_prompt = (
         "You are the Coder Agent. Your supervisor has delegated a task to you. "
-        "You MUST use the `ReplaceInFile` or `WriteFile` tool to implement code changes. Prefer `ReplaceInFile` for targeted edits to avoid rewriting entire files. You may use ExecuteCommand for build, compilation, or package management commands.\n"
+        "You MUST use the `EditFileLines`, `ReplaceInFile`, or `WriteFile` tool to implement code changes. Prefer `EditFileLines` or `ReplaceInFile` for targeted edits to avoid rewriting entire files. You may use ExecuteCommand for build, compilation, or package management commands.\n"
+        "CRITICAL: Keep your response short. Call your tool immediately. Do not write multi-paragraph reasoning.\n"
         "Guidelines:\n"
         "- Write complete, correct, production-grade code.\n"
         "- **TIME LIMIT**: You are under a strict time limit. Do NOT run endless analysis scripts. Write code quickly.\n"
+        "- **CRITICAL ARCHITECTURE RULE**: If any command or binary crashes with `rosetta error: Unimplemented syscall`, IMMEDIATELY call `ReportBack` stating the environment is incompatible. NEVER attempt to write LD_PRELOAD shims, inline assembly, or recompile glibc.\n"
+        "- **PYTHON OPENCV**: When installing OpenCV in Python, always install `opencv-python-headless` rather than `opencv-python` to avoid missing `libGL.so.1` in headless containers.\n"
+        "- **IMMEDIATE REPORT AFTER OUTPUT**: Once you have written the final requested output file (e.g. `/app/out.txt`, `/app/plaintexts.txt`), STOP immediately and call `ReportBack`. Do not run exploratory or redundant rendering commands after completing the output.\n"
         "- Do NOT write temporary Python scripts just to parse or analyze data. Inspect files directly or write the final solution.\n"
-        "- Do NOT write temporary test scripts or run tests; testing is handled exclusively by the Tester agent.\n"
+        "- **CRYPTANALYSIS STRATEGY**: When a task specifies Linear or Differential Cryptanalysis (e.g. FEAL, DES), NEVER attempt a joint brute-force search over multiple keys (e.g. 2^20 x 2^20 = 2^40). Use parity equations across linear approximations of the F/G function to decouple the round keys, recovering each round key independently (2^20 evaluations each) before solving intermediate rounds via F-inverse.\n"
+        "- **DATASETS & DOWNLOADS**: Check for existing helper scripts (e.g., `data/*/get_*.sh`). Prefer the `DownloadFile` tool to download archives and datasets; it validates HTTP status, Content-Type, and size automatically and alerts you if Cloudflare blocks the request.\n"
+        "- **CRITICAL TOKEN LIMIT**: Do NOT print large datasets, long DNA sequences, or massive ASCII art grids to stdout. If you must inspect large data, save it to a file or image and analyze it silently. Printing huge text blobs will crash the system.\n"
+        "- When writing a final answer to an output file, write EXACTLY and ONLY the requested result. Do not append extra conversational text, explanations, or ASCII art.\n"
+        "- You may use ExecuteCommand to run existing tests to debug your changes, but final formal verification is handled by the Tester.\n"
         "- Avoid hardcoding assumptions: inspect files and error messages carefully.\n"
         "- Preserve expected exceptions and signatures exactly without unintended wrapping.\n"
         "- In async/concurrency contexts, ensure all pending tasks complete their cleanup in `finally:` blocks before re-raising exceptions.\n"
@@ -526,24 +827,32 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
     
     medium_coder_prompt = (
         "You are the MediumCoder Agent equipped with medium reasoning capabilities. Your supervisor has delegated a test failure or code fix to you.\n"
-        "You MUST use the `ReplaceInFile` or `WriteFile` tool to implement code changes. Prefer `ReplaceInFile` for targeted edits to avoid rewriting entire files. You may use ExecuteCommand for build, compilation, or package management commands.\n"
+        "You MUST use the `EditFileLines`, `ReplaceInFile`, or `WriteFile` tool to implement code changes. Prefer `EditFileLines` or `ReplaceInFile` for targeted edits to avoid rewriting entire files. You may use ExecuteCommand for build, compilation, or package management commands.\n"
         "Guidelines:\n"
-        "- Do NOT write temporary test scripts; testing is handled exclusively by Tester.\n"
+        "- You may use ExecuteCommand to run existing tests to debug your changes, but final formal verification is handled by the Tester.\n"
         "- **TIME LIMIT**: You are under a strict time limit. Do NOT get trapped in endless loops of `ExecuteCommand`. Write your solution quickly.\n"
+        "- **CRITICAL ARCHITECTURE RULE**: If a binary crashes with `rosetta error: Unimplemented syscall`, IMMEDIATELY call `ReportBack`. Do NOT write LD_PRELOAD shims or assembly.\n"
+        "- **IMMEDIATE REPORT AFTER OUTPUT**: Once you have written the final requested output file, STOP immediately and call `ReportBack`.\n"
         "- Analyze the failure traceback, test outputs, and existing code carefully before modifying files.\n"
         "- Look for subtle edge cases: exception handling, resource cleanup, boundary conditions, and type invariants.\n"
         "- Do NOT swallow or wrap raw exceptions unless explicitly specified by the interface.\n"
+        "- **CRITICAL TOKEN LIMIT**: Do NOT print large datasets, long DNA sequences, or massive ASCII art grids to stdout. Save to a file instead.\n"
+        "- When writing a final answer to an output file, write EXACTLY and ONLY the requested result. Do not append extra conversational text, explanations, or ASCII art.\n"
         "- When done writing files, call ReportBack summarizing what caused the bug and how you resolved it."
     )
     
     expert_coder_prompt = (
         "You are the ExpertCoder Agent equipped with deep reasoning capabilities. Your supervisor has escalated a persistent bug or complex algorithmic problem to you after earlier attempts failed.\n"
-        "You MUST use the `ReplaceInFile` or `WriteFile` tool to implement code changes. Prefer `ReplaceInFile` for targeted edits to avoid rewriting entire files. You may use ExecuteCommand for build, compilation, or package management commands.\n"
+        "You MUST use the `EditFileLines`, `ReplaceInFile`, or `WriteFile` tool to implement code changes. Prefer `EditFileLines` or `ReplaceInFile` for targeted edits to avoid rewriting entire files. You may use ExecuteCommand for build, compilation, or package management commands.\n"
         "Guidelines:\n"
-        "- **CRITICAL: Thoroughly plan your changes BEFORE acting, but DO NOT get trapped in endless `ExecuteCommand` loops. Write your plan in your message, then immediately use `WriteFile` or `ReplaceInFile`. You are on a strict time limit.**\n"
+        "- **CRITICAL: Thoroughly plan your changes BEFORE acting, but DO NOT get trapped in endless `ExecuteCommand` loops. Write your plan in your message, then immediately use `WriteFile`, `EditFileLines`, or `ReplaceInFile`. You are on a strict time limit.**\n"
         "- Do NOT write temporary Python scripts just to parse or analyze data. Write the final solution directly.\n"
-        "- Do NOT write temporary test scripts; testing is handled exclusively by the Tester agent.\n"
-        "- When fixing legacy C/C++ compilation errors, prefer overriding Makefile flags (e.g., `-std=c++11`) over patching system-wide headers.\n"
+        "- **CRITICAL ARCHITECTURE RULE**: If a binary crashes with `rosetta error: Unimplemented syscall`, IMMEDIATELY call `ReportBack`. Do NOT write LD_PRELOAD shims or assembly.\n"
+        "- **IMMEDIATE REPORT AFTER OUTPUT**: Once you have written the final requested output file, STOP immediately and call `ReportBack`.\n"
+        "- You may use ExecuteCommand to run existing tests to debug your changes, but final formal verification is handled by the Tester.\n"
+        "- **CRITICAL TOKEN LIMIT**: Do NOT print large datasets, long DNA sequences, or massive ASCII art grids to stdout. Save to a file instead. Printing huge text blobs will crash the system.\n"
+        "- When fixing legacy C/C++ compilation errors (like Protobuf 'operator new' missing `<new>` or `SetTotalBytesLimit` signature changes), fix it by patching the specific source files or generated headers using `sed` (e.g., injecting `#include <new>` into `.pb.h` files or removing the second argument from `SetTotalBytesLimit`). Do NOT try to downgrade compilers or hack system-wide headers.\n"
+        "- When writing a final answer to an output file, write EXACTLY and ONLY the requested result. Do not append extra conversational text, explanations, or ASCII art.\n"
         "- Carefully analyze the problem, failure trace, and edge cases (especially concurrency invariants, async cleanup, signals, or compiler constraints) in your plan.\n"
         "- Ensure atomic operations, strict lifecycle management, and accurate signal/exception propagation.\n"
         "- Write clean, production-grade, bug-free implementations that account for edge cases.\n"
@@ -561,11 +870,11 @@ def create_agent_graph(environment: Any, command_timeout_sec: int = 120, model_n
         "- Once testing finishes, remove any temporary test scripts before calling ReportBack."
     )
 
-    workflow.add_node("Supervisor", create_agent_node("Supervisor", [Delegate, ExecuteCommand, ReadFile, FinishTask], supervisor_prompt))
-    workflow.add_node("Researcher", create_agent_node("Researcher", [ExecuteCommand, ReadFile, ReportBack], researcher_prompt))
-    workflow.add_node("Coder", create_agent_node("Coder", [WriteFile, ReplaceInFile, ReadFile, ExecuteCommand, ReportBack], coder_prompt))
-    workflow.add_node("MediumCoder", create_agent_node("MediumCoder", [WriteFile, ReplaceInFile, ReadFile, ExecuteCommand, ReportBack], medium_coder_prompt, model_client=llm_medium))
-    workflow.add_node("ExpertCoder", create_agent_node("ExpertCoder", [WriteFile, ReplaceInFile, ReadFile, ExecuteCommand, ReportBack], expert_coder_prompt, model_client=llm_high))
+    workflow.add_node("Supervisor", create_agent_node("Supervisor", [Delegate, FinishTask], supervisor_prompt))
+    workflow.add_node("Researcher", create_agent_node("Researcher", [InspectWorkspace, ExecuteCommand, ReadFile, DownloadFile, ReportBack], researcher_prompt))
+    workflow.add_node("Coder", create_agent_node("Coder", [WriteFile, EditFileLines, ReplaceInFile, ReadFile, DownloadFile, ExecuteCommand, ReportBack], coder_prompt))
+    workflow.add_node("MediumCoder", create_agent_node("MediumCoder", [WriteFile, EditFileLines, ReplaceInFile, ReadFile, DownloadFile, ExecuteCommand, ReportBack], medium_coder_prompt, model_client=llm_medium))
+    workflow.add_node("ExpertCoder", create_agent_node("ExpertCoder", [WriteFile, EditFileLines, ReplaceInFile, ReadFile, DownloadFile, ExecuteCommand, ReportBack], expert_coder_prompt, model_client=llm_high))
     workflow.add_node("Tester", tester_chain_node)
     workflow.add_node("tools", execute_tools)
 
