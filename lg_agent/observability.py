@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any, Dict, List
 from lg_agent.models import RunMetadata
@@ -8,6 +9,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 OKF_DIR = Path(os.environ.get("OKF_DIR", str(BASE_DIR / ".okf")))
 LOG_FILE = str(OKF_DIR / "logs.jsonl")
 RUNS_DIR = str(OKF_DIR / "runs")
+
+def scrub_secrets(text: str) -> str:
+    if not isinstance(text, str):
+        return text
+    # Scrub Hugging Face tokens
+    return re.sub(r'hf_[a-zA-Z0-9]{34}', '<REDACTED>', text)
 
 def _extract_step_info(i: int, msg: Dict[str, Any]) -> Dict[str, Any]:
     mtype = msg.get("type", "Message")
@@ -134,7 +141,7 @@ def log_run(metadata: RunMetadata):
     
     # 1. Append to JSONL
     # Pydantic's model_dump_json takes care of datetime serialization
-    log_entry = metadata.model_dump_json()
+    log_entry = scrub_secrets(metadata.model_dump_json())
     with open(LOG_FILE, "a") as f:
         f.write(log_entry + "\n")
         
@@ -198,13 +205,15 @@ def log_run(metadata: RunMetadata):
             
             content = msg.get('content')
             if content:
-                f.write(f"```text\n{content.strip()}\n```\n\n")
+                content_scrubbed = scrub_secrets(content.strip())
+                f.write(f"```text\n{content_scrubbed}\n```\n\n")
                 
             tool_calls = msg.get('tool_calls')
             if tool_calls:
                 f.write("**Tool Calls:**\n")
                 for tc in tool_calls:
-                    f.write(f"- `{tc.get('name')}`: `{tc.get('args')}`\n")
+                    args_scrubbed = scrub_secrets(str(tc.get('args')))
+                    f.write(f"- `{tc.get('name')}`: `{args_scrubbed}`\n")
                 f.write("\n")
             f.write("---\n\n")
 
