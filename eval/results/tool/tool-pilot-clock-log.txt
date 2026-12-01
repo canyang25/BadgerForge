@@ -1,0 +1,2 @@
+CLOCK 2026-11-30 11:35:56 CST [right before the tool-pilot start] wsl 120.25 s / windows 125.47 s = ratio 0.9584 (+-0.0018); 1800 s limit = 1878 s real, 900 s = 939 s
+CLOCK 2026-11-30 12:37:10 CST [right after the tool-pilot end] wsl 120.21 s / windows 125.89 s = ratio 0.9549 (+-0.0016); 1800 s limit = 1885 s real, 900 s = 943 s

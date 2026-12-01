@@ -1,0 +1,30 @@
+# start of block 1 tool-1-b1 2026-11-30 13:33:13 CST
+PAIR mono=9966.073 win_before_ms=1796067193954 win_after_ms=1796067194133
+# end of block 1 tool-1-b1 2026-11-30 15:24:47 CST
+PAIR mono=16340.413 win_before_ms=1796073887712 win_after_ms=1796073887917
+# start of block 2 tool-1-b2 2026-11-30 15:26:55 CST
+PAIR mono=16461.299 win_before_ms=1796074014779 win_after_ms=1796074014968
+# end of block 2 tool-1-b2 2026-11-30 19:31:22 CST
+PAIR mono=30370.684 win_before_ms=1796088682835 win_after_ms=1796088683023
+# start of block 3 tool-1-b3 2026-11-30 19:36:40 CST
+PAIR mono=177.121 win_before_ms=1796089000687 win_after_ms=1796089000850
+# end of block 3 tool-1-b3 2026-11-30 22:00:16 CST
+PAIR mono=8345.642 win_before_ms=1796097617834 win_after_ms=1796097618017
+# start of block 4 tool-1-b4 2026-11-30 22:05:02 CST
+PAIR mono=140.077 win_before_ms=1796097902405 win_after_ms=1796097902581
+# end of block 4 tool-1-b4 2026-12-01 01:19:30 CST
+PAIR mono=11166.813 win_before_ms=1796109571223 win_after_ms=1796109571406
+# start of block 5 tool-1-b5 2026-12-01 01:24:39 CST
+PAIR mono=164.864 win_before_ms=1796109878966 win_after_ms=1796109879146
+# end of block 5 tool-1-b5 2026-12-01 03:29:38 CST
+PAIR mono=7247.496 win_before_ms=1796117378068 win_after_ms=1796117378251
+# start of block 6 tool-1-b6 2026-12-01 03:34:56 CST
+PAIR mono=172.248 win_before_ms=1796117696806 win_after_ms=1796117696980
+# resume of block 6 tool-1-b6 (after the VPN gap 03:38-13:06; ratio of block 6 = this pair to the end pair) 2026-12-01 13:15:53 CST
+PAIR mono=32941.564 win_before_ms=1796152554168 win_after_ms=1796152554366
+# end of block 6 tool-1-b6 2026-12-01 14:19:10 CST
+PAIR mono=36737.386 win_before_ms=1796156350449 win_after_ms=1796156350630
+# start of block 7 tool-1-b7 2026-12-01 14:21:11 CST
+PAIR mono=36858.258 win_before_ms=1796156471362 win_after_ms=1796156471540
+# end of block 7 tool-1-b7 2026-12-01 16:00:22 CST
+PAIR mono=42806.604 win_before_ms=1796162423139 win_after_ms=1796162423322

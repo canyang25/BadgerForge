@@ -1,0 +1,4 @@
+# start (right before launch) 2026-11-30 11:35:56 CST
+PAIR mono=3245.110 win_before_ms=1796060157213 win_after_ms=1796060157425
+# end (right after the pilot finished) 2026-11-30 12:35:03 CST
+PAIR mono=6637.134 win_before_ms=1796063704489 win_after_ms=1796063704683

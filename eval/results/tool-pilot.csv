@@ -1,0 +1,11 @@
+task,trial_id,reward,outcome,turns,input_tokens,output_tokens,seconds,exception,stop_reason,effort_switch_turn,overruns,thinking_off_calls,note,commands,format_errors,thinking_dropped,calls_without_usage,request_error
+build-pmars,build-pmars__Y9dxDnr,1.0,pass,43,956780,15098,1350.3,,,,0,0,,57,0,False,0,
+cancel-async-tasks,cancel-async-tasks__N92qkwo,1.0,pass,25,635519,42788,1359.3,,,,1,0,,30,1,False,0,
+feal-differential-cryptanalysis,feal-differential-cryptanalysis__T92b4Nv,1.0,pass,25,793822,74050,1321.2,,,,4,1,,22,4,False,0,
+git-leak-recovery,git-leak-recovery__oSgicEv,1.0,pass,10,61281,5919,80.8,,,,0,0,,16,0,False,0,
+kv-store-grpc,kv-store-grpc__k9LsnfY,1.0,pass,14,90048,6532,87.1,,,,0,0,,18,0,False,0,
+log-summary-date-ranges,log-summary-date-ranges__aHtYWVA,1.0,pass,10,89860,6058,57.1,,,,0,0,,15,0,False,0,
+nginx-request-logging,nginx-request-logging__F4JrMBx,1.0,pass,13,111778,8946,108.8,,,,0,0,,18,0,False,0,
+openssl-selfsigned-cert,openssl-selfsigned-cert__LUYBrHP,1.0,pass,8,49649,7887,336.4,,,,0,0,,11,0,False,0,
+pypi-server,pypi-server__sPsZvNm,1.0,pass,21,259670,12389,170.1,,,,0,0,,28,0,False,0,
+sanitize-git-repo,sanitize-git-repo__uooGNGz,0.0,wrong_answer,37,1416237,36529,548.7,,,,0,0,,54,0,False,0,

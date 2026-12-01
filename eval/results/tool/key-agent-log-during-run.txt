@@ -1,0 +1,16 @@
+2026-11-30 19:34:29 keyhold missing; rebuilding from memory
+2026-11-30 19:34:29 keyhold: keyhold started
+2026-11-30 19:34:29 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-30 19:34:30 gateway health: http 200
+2026-11-30 22:02:52 keyhold missing; rebuilding from memory
+2026-11-30 22:02:52 keyhold: keyhold started
+2026-11-30 22:02:52 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-11-30 22:02:53 gateway health: http 200
+2026-12-01 01:22:22 keyhold missing; rebuilding from memory
+2026-12-01 01:22:23 keyhold: keyhold started
+2026-12-01 01:22:23 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-01 01:22:23 gateway health: http 200
+2026-12-01 03:32:43 keyhold missing; rebuilding from memory
+2026-12-01 03:32:43 keyhold: keyhold started
+2026-12-01 03:32:43 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-01 03:32:44 gateway health: http 200

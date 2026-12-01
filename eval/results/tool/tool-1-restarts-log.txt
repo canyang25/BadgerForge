@@ -1,0 +1,33 @@
+2026-11-30 13:30:52 tool-run WSL restart controller started (pid 7480); no key held here
+2026-11-30 19:33:30 RESTART 1 requested: clock 0.9449 before block 3 tool-1-b3
+2026-11-30 19:33:44 RESTART 1: wsl --shutdown at 19:33:31
+2026-11-30 19:33:51 docker 29.8.2
+2026-11-30 19:34:32 keyhold back (rebuilt by the x2 key agent from memory; see its log)
+2026-11-30 19:34:32 x2 supervisor on HOLD again (x2_sup.py --hold)
+2026-11-30 19:34:33 gate: ruoshi/feat-tool-agent f11ff25 clean; tool settings OK (clean env and .env.op.local); run-tool.yaml max_timeout_sec 1620  OK
+2026-11-30 19:34:37 tool1-start.sh: keyhold: 1 windows (created Mon Nov 30 19:34:29 2026) | tool1orch: 1 windows (created Mon Nov 30 19:34:34 2026) | x2sup: 1 windows (created Mon Nov 30 19:34:32 2026)
+2026-11-30 19:34:37 RESTART 1 done: wsl --shutdown at 19:33:31, docker 29.8.2, keyhold back, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-11-30 22:02:34 RESTART 2 requested: clock 0.9437 before block 4 tool-1-b4
+2026-11-30 22:02:47 RESTART 2: wsl --shutdown at 22:02:35
+2026-11-30 22:02:54 docker 29.8.2
+2026-11-30 22:02:54 keyhold back (rebuilt by the x2 key agent from memory; see its log)
+2026-11-30 22:02:54 x2 supervisor on HOLD again (x2_sup.py --hold)
+2026-11-30 22:02:56 gate: ruoshi/feat-tool-agent f11ff25 clean; tool settings OK (clean env and .env.op.local); run-tool.yaml max_timeout_sec 1620  OK
+2026-11-30 22:02:59 tool1-start.sh: keyhold: 1 windows (created Mon Nov 30 22:02:53 2026) | tool1orch: 1 windows (created Mon Nov 30 22:02:58 2026) | x2sup: 1 windows (created Mon Nov 30 22:02:55 2026)
+2026-11-30 22:02:59 RESTART 2 done: wsl --shutdown at 22:02:35, docker 29.8.2, keyhold back, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-01 01:21:39 RESTART 3 requested: clock 0.941 before block 5 tool-1-b5
+2026-12-01 01:21:52 RESTART 3: wsl --shutdown at 01:21:39
+2026-12-01 01:21:59 docker 29.8.2
+2026-12-01 01:22:30 keyhold back (rebuilt by the x2 key agent from memory; see its log)
+2026-12-01 01:22:30 x2 supervisor on HOLD again (x2_sup.py --hold)
+2026-12-01 01:22:31 gate: ruoshi/feat-tool-agent f11ff25 clean; tool settings OK (clean env and .env.op.local); run-tool.yaml max_timeout_sec 1620  OK
+2026-12-01 01:22:35 tool1-start.sh: keyhold: 1 windows (created Tue Dec  1 01:22:24 2026) | tool1orch: 1 windows (created Tue Dec  1 01:22:33 2026) | x2sup: 1 windows (created Tue Dec  1 01:22:31 2026)
+2026-12-01 01:22:35 RESTART 3 done: wsl --shutdown at 01:21:39, docker 29.8.2, keyhold back, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-01 03:31:51 RESTART 4 requested: clock 0.9388 before block 6 tool-1-b6
+2026-12-01 03:32:05 RESTART 4: wsl --shutdown at 03:31:52
+2026-12-01 03:32:13 docker 29.8.2
+2026-12-01 03:32:44 keyhold back (rebuilt by the x2 key agent from memory; see its log)
+2026-12-01 03:32:44 x2 supervisor on HOLD again (x2_sup.py --hold)
+2026-12-01 03:32:45 gate: ruoshi/feat-tool-agent f11ff25 clean; tool settings OK (clean env and .env.op.local); run-tool.yaml max_timeout_sec 1620  OK
+2026-12-01 03:32:49 tool1-start.sh: keyhold: 1 windows (created Tue Dec  1 03:32:44 2026) | tool1orch: 1 windows (created Tue Dec  1 03:32:48 2026) | x2sup: 1 windows (created Tue Dec  1 03:32:45 2026)
+2026-12-01 03:32:49 RESTART 4 done: wsl --shutdown at 03:31:52, docker 29.8.2, keyhold back, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)

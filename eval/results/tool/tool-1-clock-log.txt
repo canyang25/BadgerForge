@@ -1,0 +1,13 @@
+CLOCK 2026-11-30 13:33:13 CST [start of block 1 tool-1-b1] wsl 120.22 s / windows 126.08 s = ratio 0.9535 (+-0.0015); 1800 s limit = 1888 s real, 900 s = 944 s
+CLOCK 2026-11-30 15:26:54 CST [start of block 2 tool-1-b2] wsl 120.23 s / windows 126.37 s = ratio 0.9514 (+-0.0016); 1800 s limit = 1892 s real, 900 s = 946 s
+CLOCK 2026-11-30 19:33:29 CST [start of block 3 tool-1-b3] wsl 120.21 s / windows 127.22 s = ratio 0.9449 (+-0.0016); 1800 s limit = 1905 s real, 900 s = 952 s
+CLOCK 2026-11-30 19:36:40 CST [start of block 3 tool-1-b3] wsl 120.20 s / windows 125.14 s = ratio 0.9606 (+-0.0016); 1800 s limit = 1874 s real, 900 s = 937 s
+CLOCK 2026-11-30 22:02:26 CST [start of block 4 tool-1-b4] wsl 120.22 s / windows 127.39 s = ratio 0.9437 (+-0.0016); 1800 s limit = 1907 s real, 900 s = 954 s
+CLOCK 2026-11-30 22:05:02 CST [start of block 4 tool-1-b4] wsl 120.21 s / windows 124.44 s = ratio 0.9660 (+-0.0016); 1800 s limit = 1863 s real, 900 s = 932 s
+CLOCK 2026-12-01 01:21:38 CST [start of block 5 tool-1-b5] wsl 120.20 s / windows 127.74 s = ratio 0.9410 (+-0.0015); 1800 s limit = 1913 s real, 900 s = 956 s
+CLOCK 2026-12-01 01:24:39 CST [start of block 5 tool-1-b5] wsl 120.20 s / windows 125.19 s = ratio 0.9601 (+-0.0015); 1800 s limit = 1875 s real, 900 s = 937 s
+CLOCK 2026-12-01 03:31:46 CST [start of block 6 tool-1-b6] wsl 120.19 s / windows 128.03 s = ratio 0.9388 (+-0.0014); 1800 s limit = 1917 s real, 900 s = 959 s
+CLOCK 2026-12-01 03:34:56 CST [start of block 6 tool-1-b6] wsl 120.21 s / windows 129.10 s = ratio 0.9311 (+-0.0015); 1800 s limit = 1933 s real, 900 s = 967 s
+CLOCK 2026-12-01 13:08:49 CST [inside block 6 after the VPN gap (reading only, no restart)] wsl 120.25 s / windows 120.25 s = ratio 1.0000 (+-0.0020); 1800 s limit = 1800 s real, 900 s = 900 s
+CLOCK 2026-12-01 14:21:11 CST [start of block 7 tool-1-b7] wsl 120.22 s / windows 120.26 s = ratio 0.9997 (+-0.0017); 1800 s limit = 1801 s real, 900 s = 900 s
+CLOCK 2026-12-01 16:02:23 CST [after the last block (block 7)] wsl 120.23 s / windows 120.33 s = ratio 0.9991 (+-0.0017); 1800 s limit = 1802 s real, 900 s = 901 s
