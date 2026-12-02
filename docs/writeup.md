@@ -1,138 +1,118 @@
-# Writeup draft (Kaggle, due Wed 2 Dec 2026, 23:59 Madison time)
+# BadgerForge: same model, new harness, 58 of 89 on Terminal-Bench 2.1
 
-Working draft of our Kaggle Writeup. Limit: title, subtitle and report,
-2,500 words. Structure follows the organizers' `WRITEUP_TEMPLATE.md`; the
-card fields follow the competition page. `TODO` marks what isn't decided
-yet. Details for every number are in `docs/experiments.md`.
+**Subtitle:** Through two months of fixes our text-parsing ReAct agent stayed between 44 and 55 of 89; a tool-calling loop that hands Qwen3.8-27B its own earlier thinking scored 58 at default limits in its first full run.
 
----
-
-**Title:** BadgerForge: what a small ReAct agent on Qwen3.8-27B learned from full-benchmark failures *(TODO: shorten)*
-
-**Subtitle:** Fixing how the agent handles cut-off and command-less replies took us from 0.438 to about 0.55 on Terminal-Bench 2.1; most other ideas measured as noise.
+<!-- DRAFT 2026-12-02, fact-checked by Codex. TODO markers: tag, run 2, three
+trajectory details, team lines. Word limit 2,500 (title, subtitle and report).
+Figures: python3 scripts/make_figures.py -->
 
 ## Submission card
 
 | Field | Value |
 |---|---|
-| code_url | TODO: `https://github.com/canyang25/BadgerForge/tree/<tag>` at the commit of the submitted run |
-| scaffold | ReAct loop, one bash command per turn; nudges for command-less replies; cut-off reasoning kept only as a short tail; loop guard for repeats |
-| model | `Qwen/Qwen3.8-27B-FP8` (served by UW BadgerBrain as `qwen3.8-27b`) |
+| code_url | https://github.com/canyang25/BadgerForge/tree/v1.0-submission *(TODO: create the tag; the code is commit `f11ff25`)* |
+| scaffold | Tool-calling ReAct loop (one `bash` tool, mini-swe-agent-style prompt); the model's thinking sent back every turn; 8k reply cap with overrun recovery |
+| model | `Qwen/Qwen3.8-27B-FP8` (served as `qwen3.8-27b` by UW–Madison's BadgerBrain gateway) |
 | quantization | FP8 |
 | reported_vram | 37.2 GB (`starter/scripts/estimate_vram.py`) |
-| tb_score | TODO: from the submitted run |
-| total_tokens | TODO: from the submitted run |
-| leaderboard_score | TODO: five decimals |
-| gpu | TODO: one dedicated GPU of the UW BadgerBrain gateway; ask the organizers which model |
-| mean_wallclock_per_task | TODO |
-
-The submitted run is decided in advance: the last full run on the final
-commit, whatever it scores. The report lists every full run.
+| tb_score | 0.65169 |
+| total_tokens | 162197287 |
+| leaderboard_score | 0.65150 |
+| gpu | NVIDIA RTX PRO 6000 Blackwell Server Edition, 96 GB (BadgerBrain gateway, shared) |
+| mean_wallclock_per_task | 14m 0s (mean agent time) |
 
 ## 1. Summary
 
-TODO (3–5 sentences). Points to make:
-- Starter ReAct loop, kept simple; no new tools or multi-agent setup.
-- Biggest gains came from reading full-run failures: replies cut off at the
-  output limit, and replies that describe a step without running it.
-- Full runs 3–7 (three agent versions, none measurably different): 52, 44,
-  49, 54 and 47 of 89, mean 49.2/89 (0.553).
-- Most later ideas (self-checks, sampling settings, never giving up) changed
-  nothing measurable, and runs differ by about 4 tasks on their own.
+We built a coding agent for Qwen3.8-27B-FP8. Our submitted run solved 58 of 89 Terminal-Bench 2.1 tasks at each task's own time limit (TB 0.65169, 162,197,287 tokens, leaderboard score 0.65150). For two months we improved the starter's text-parsing ReAct loop: handling cut-off and command-less replies took our first full run from 39 to about 50, and a dozen later ideas never separated from run-to-run noise (identical settings once scored 55 and then 46). In the last week we replaced the loop with one that calls a native `bash` tool and sends the model's own earlier thinking back every turn, following mini-swe-agent and Badger Agents' design. Its first full run at default limits scored 58, against 52 and 51 for our best text agent. That is one run, and several things changed at once. *(TODO run 2: "A second run scored N; mean M.")*
 
 ## 2. Architecture
 
-One task, start to finish (draft bullets; turn into prose):
-- **Start:** wait for any apt/dpkg the image left running, then a system
-  prompt with the rules and the task text.
-- **Each turn (at most 100):** send the whole conversation to the model
-  (reasoning effort medium, 16,384 output tokens, temperature 0.2, retries
-  on gateway errors).
-- **Parse the reply:** a bash block runs in the container (60 s limit; output
-  over 6,000 characters keeps its head and tail); `TASK_COMPLETE` ends the task.
-- **No command:** if the reply was cut off at the limit, keep only the last
-  2,000 characters of its reasoning and send a generic nudge. Otherwise
-  (announces a step, or empty) send a nudge that asks for the command itself
-  and sample the next reply at 0.7. Four command-less turns in a row: give up.
-- **Loop guard:** warn on a repeated command, refuse it after 3 repeats, stop
-  after 8 failing commands in a row.
-- **Serving:** the shared UW BadgerBrain gateway, concurrency 2, on a Windows
-  laptop running Harbor in WSL2.
+![Every full run](figures/runs.png)
+
+Harbor calls `ToolCallAgent.run()` (`agent/tool_agent.py`). Like our earlier agents it runs on the host, so the API key never enters the task container: only commands go in, through `environment.exec()`.
+
+1. **Start.** Wait up to 120 s for any `apt`/`dpkg` the image left running. The system prompt is one line (you are alone in a Linux container and cannot ask questions). The task prompt is adapted from mini-swe-agent: explore, plan, verify, and finish with `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` on its own. It adds what Terminal-Bench needs: tests check the container's final state, every command runs in a fresh subshell, slow jobs should run detached with a log, packages may be installed, and the benchmark's solutions or tests must not be looked up.
+2. **Each turn.** Send the whole conversation with the `bash` tool schema, at temperature 0.6 and the server's default reasoning effort. A reply may use at most 8,192 tokens, thinking included; the request after a reply cut off at that limit gets 16,384.
+3. **Act.** Each tool call runs in the container. We stop waiting after 180 s; the command may keep running, and the prompt says so. The tool message carries the exit status and the output; output of 10,000 characters or more comes back as its first and last 5,000.
+4. **Memory.** Each reply's thinking (`reasoning_content`) stays on the assistant message and is sent back, so the model sees its earlier reasoning for the whole task, not just its final words. There is no compaction; Qwen's 262k window holds the history. If a later request is rejected, the stored thinking is dropped and the request retried once (twice in the submitted run, both successful); a second rejection ends the task.
+5. **Overrun recovery.** A reply cut off before a usable tool call is replaced by a short message asking for one concise call, with the cut-off thinking attached as notes (its first 1,500 and last 4,500 characters). After two cut-off replies in a row, requests go out with thinking off until one is not cut off.
+6. **Errors.** Any other reply without a usable tool call gets a message restating the rule; five in a row end the task. Gateway errors are retried.
+7. **Done.** A command whose output starts with the finish marker ends the task, as do 200 steps or Harbor's time limit. The verifier then grades whatever the container holds.
+
+We ran Harbor 0.24.0 in WSL2 on a Windows laptop, two tasks at a time (reruns one at a time), against the shared gateway.
 
 ## 3. What we tried
 
-In order, one line each (TODO: trim to fit the word limit):
+**Phase 1: the text ReAct agent (September–October, full runs 1–8).** We forked the starter: the model writes a bash block, we parse and run it.
 
-| Change | Result |
+| Change | What happened |
 |---|---|
-| Starter agent, 7-task dev slice | 0.57; every failure a timeout |
-| Store only the tail of cut-off reasoning instead of all of it | 0.86 on the slice, half the tokens |
-| Retries on gateway errors; loop guard | kept: same score, fewer tokens |
-| System prompt rewrite; environment probe; lower effort after a cut-off | no gain |
-| **First full run** | 0.438 (39/89); half the failures were the agent giving up |
-| New 10-task slice from tasks that pass only sometimes | baseline 0.40 |
-| Nudge that asks for the command, hotter next sample | short-reply give-ups gone |
-| Output limit 8k → 16k | cut-off give-ups halved; **full run 2: 0.539** |
-| Reasoning effort medium | timeouts 20 → 10, wrong answers 5 → 15; **full run 3: 0.584** |
-| Check before finishing, then a requirement-by-requirement checklist | no gain: the model's own checks are looser than the graders' |
-| Model-card sampling (1.0 / 0.95 / 20) | no gain, slower |
-| Never give up | no gain: trials it kept alive all ran out the clock |
-| Three ways of handling a cut-off reply | no difference; cut-offs had become rare |
-| Failure stop as a reminder | changed no outcome |
-| Parser: matching code fences, `TASK_COMPLETE` on its own line | kept; **full run 6: 0.607** |
-| Never run commands from cut-off reasoning | no gain: 10/30 vs 14/30; full run 7: 0.528 |
-| LangGraph port, optional nodes off | no big drop; **full run 8: 0.517** |
+| Keep only the tail of a reply cut off at the output limit; gateway retries; loop guard | 7-task slice 0.57 → 0.86 (21 trials), half the tokens |
+| First full run | 39/89; half the failures were the agent giving up after replies with no command |
+| Nudge that asks for the command; output limit 8k → 16k | give-ups halved; run 2: 48 |
+| Reasoning effort `medium` | timeouts 20 → 10, wrong answers 8 → 18; run 3: 52 |
+| Parser fixes (code fences, finish marker on its own line) | run 6: 54 |
+| Prompt rewrite, environment probe, check before finishing, requirement checklist, model-card sampling, never giving up, three cut-off variants | no gain on slices or full runs |
+| LangGraph port of the same loop | run 8: 46, no drop beyond noise |
 
-Analysis without runs: the system prompt's "no network" line didn't stop
-installs; turn time is spent on output, not input, so compacting history
-wouldn't help.
+Runs 3 to 7, three small revisions of one agent, scored 52, 44, 49, 54 and 47; runs 3 and 4 had identical code. That spread was our first real lesson: one full run cannot tell a 2-task improvement from luck.
+
+**Phase 2: measuring before believing (November).** An "effort switch" (drop to medium effort when replies grow long) scored 55 in its first full run and 46 in a repeat with identical settings. A rule written before the repeat rejected it, and we wrote such a rule before every later run that could change our submission.
+
+Next we compared three variants: three rounds on the 33 tasks that pass only sometimes plus one on the other 56, giving estimated passes out of 89. B, the effort switch, 53.3; C, Badger Agents' 8k reply cap with overrun recovery, 56.3; D, C plus a submit check and a time reminder, 47.7. D's additions backfired: 32 wrong answers against C's 21, out of 155 trials each. C won, then scored 52 and 51 in two full runs; the best of three noisy arms looks better than it is. With double time (capped at 60 minutes) C scored 51: more time did not lift the text agent.
+
+**Phase 3: the harness (November 30–December 2).** Badger Agents had published 56, 56 and 57 on Terminal-Bench 2.0 with a mini-swe-agent-style tool loop on the same model. We wrote our own version (none of their code), kept our reply cap and recovery, and raised the step limit from 150 to 200. A 10-task pilot at capped double time passed 9; the text agent had passed 8 of those tasks in each of its default-limit runs. A full run at double time, capped at 54 minutes, passed 61; the cap gave the 15 tasks with limits of an hour or more less than their own limit. On November 30 the organizers ruled out time multipliers, so both double-time runs are comparisons only. At default limits the tool agent passed 58, the run we submit.
+
+We also screened `inkling-2-mini` with the same agent on 12 tasks: 3 passed, against 8 for Qwen and 7 and 6 for the text agent. Its context window is 28,672 tokens, and 7 of the 12 trials hit a context-length error. That fills one more cell of a model × harness grid; we did not run Inkling with the text agent.
 
 ## 4. Results
 
-- TODO: the submitted run's numbers, command and job name.
-- Full runs 3–7: 52, 44, 49, 54, 47 (mean 49.2/89, standard deviation 4,
-  close to what a single run's randomness predicts). 35 tasks passed in all
-  five, 27 in none, 27 go either way.
-- Full run 6, the best: 54/89, 0.60674 (wrong 14, timeouts 11, gave up 6,
-  turn cap 4), main at `925566b`.
-- LangGraph port, optional nodes off: 46/89, 0.51685 (full run 8).
-- TODO: per-category pattern, if we look at one.
+![Outcomes](figures/outcomes.png)
+
+- **Submitted run:** 58/89 passed, 22 timed out, 8 wrong answers, 1 gave up. TB 0.65169, 162,197,287 tokens (157.0M input, 5.2M output), leaderboard 0.65150, mean agent time 840 s.
+- **Command:** `harbor run -p ~/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b<k> -i <task> …`. The config names `agent.tool_agent:ToolCallAgent` as the agent import path (the same as `--agent-import-path`) and sets no multiplier. Tasks are `harbor-framework/terminal-bench-2-1` at `7131e43`, the `terminal-bench/terminal-bench-2-1` dataset. The 89 tasks ran as seven blocks, jobs `tool1x-1-b1` to `tool1x-1-b7`, so WSL could restart between blocks (Section 7). Per-trial data: branch `ruoshi/data-tool-1x`, `eval/results/tool1x-1.csv`.
+- **Second run:** *TODO.*
+- **Every full run of these agents**, good or bad, is in the first figure. Not shown: the 10-task pilot, the 12-task Inkling screen, and a default-limit start we stopped after four minutes, before any trial finished, so the screen could run first. A teammate's separate LangGraph agent was evaluated on its own and is not part of this series.
+
+Patterns, with one or two runs per agent, so suggestive only:
+- The difference is largest on 30-minute tasks: 10 of 17, against 5 and 7 for the text agent. On the 48 fifteen-minute tasks it is 33 against 31 and 29.
+- By category, security went 8/8 (text agent 5 and 6). Software engineering, the largest category, was 14/26 against 16 and 12.
+- Against the capped double-time run (61), the two tool-agent runs share 51 passes; 7 passed only at default limits and 10 only with more time. One run each cannot split that gap between time and chance.
+
+![Score against tokens](figures/tokens.png)
+
+The tool agent used about twice the tokens of the text agent. 97% of the submitted run's tokens are input, because the whole conversation is sent again every turn. The entire token penalty is 0.00018, about a sixtieth of one task.
 
 ## 5. Failure analysis
 
-Draft from the 10-20 analysis of the 24 tasks we solve only sometimes:
-- **Confident wrong answers:** 56 of 85 failures. In 53 of them the agent had
-  checked something, just not what the task required. Examples: query-optimize
-  never timed its query against the speed threshold; mteb-leaderboard ignored
-  the task's date cut-off; sqlite-with-gcov set PATH only in its own shell.
-- **Stuck on one approach:** build-pov-ray spent 54 of 100 commands on one
-  download mirror.
-- **Prose run as a command:** the parser could run the text between two code
-  blocks; 79 times in 18,368 recorded replies (Preston's parser fix).
-- TODO: pick 2–3 and write them up properly.
+Of the 31 failures, 22 are timeouts and 8 wrong answers. Three examples:
+
+**Still working when time ran out: cobol-modernization.** In 15 minutes the agent made 70 turns and 83 commands, then hit the limit. The text agent passed it in both default-limit runs, and the tool agent passed it with more time. Twelve of our timeouts are 15-minute tasks; five of those passed in a text-agent run or with more time. *(TODO from the trajectory: what it was doing in the last minutes.)*
+
+**Long thinking: winning-avg-corewars.** In 60 minutes, 17 replies were cut off at the 8k limit; dna-assembly had 12 and schemelike-metacircular-eval 11 (142 across the run). A cut-off reply is the longest kind of turn, and one without a tool call moves nothing forward. *(TODO from the trajectory: how many minutes went to cut-off replies, and what they were deliberating.)*
+
+**Declared done too early: model-extraction-relu-logits.** The agent finished at 629 s of 900 with a wrong answer, on a task it passed with more time and the text agent passed in both default-limit runs. compile-compcert (stopped at 1,007 s of 2,400) and sam-cell-seg (2,115 s of 7,200) look the same: wrong, with time left. Self-checks did not help earlier: a requirement checklist scored 20/39 with and without it, and arm D's submit check raised wrong answers. *(TODO from the trajectory: which check it trusted.)*
+
+Fourteen tasks never passed in any of our default-limit full runs, among them both QEMU tasks, make-doom-for-mips and install-windows-3.11.
 
 ## 6. Borrowed and built
 
-- MLM26 starter code: the ReAct loop and Harbor integration we started from.
-- mini-swe-agent (MIT): compared prompt and loop; tested its cut-off nudge
-  wording (no gain).
-- Badger Agents' published numbers as a reference point.
-- Qwen3.8-27B model card for the sampling experiment.
-- Ours: evaluation tooling (scoring, per-trial export, Windows/WSL runner,
-  resume fixes), the cut-off and command-less handling, and the experiment log.
+- **MLM26 starter:** Harbor integration, the first ReAct loop, the VRAM estimator.
+- **mini-swe-agent** (MIT, Kilian A. Lieret and Carlos E. Jimenez): the loop shape, the finish command and the task prompt, which we adapted; the code is ours.
+- **Badger Agents** (github.com/khayyum04/badger_agent): their published results pointed us to the tool-calling harness and its settings (temperature 0.6, 180 s commands, thinking sent back), and our 8k reply cap with overrun recovery follows theirs. No code of theirs is used.
+- **Ours:** the tool agent, the cut-off and command-less handling, an evaluation pipeline (per-trial CSV export, scoring, blocked full runs with resume, rerun rules for infrastructure failures, clock and network monitoring on Windows/WSL), and an experiment log (`docs/experiments.md`).
 
 ## 7. Limitations and next steps
 
-- Self-checks don't catch wrong answers; a check would need to run the
-  deliverable the way the grader does.
-- Run-to-run noise (about ±4 tasks) hides small improvements; we could only
-  afford one trial per task on full runs.
-- One shared gateway GPU: turn speed varies with load and time of day.
-- WSL's clock drifted, so real time limits were 0.91 to 1.05 of nominal across
-  runs, with no visible link to score. TODO: give the submitted run's value.
-- Next: progress checks that switch approach when stuck; write the
-  deliverable as soon as there is a plausible answer.
+- **Noise.** Identical settings scored 55 and 46 in two full runs, and our two final text-agent runs disagreed on 13 tasks. Our 58 is one run. Badger Agents' 56–57 were measured on Terminal-Bench 2.0, which differs from 2.1 in 26 tasks, so the numbers are not directly comparable.
+- **No ablation.** Tool calls, re-sent thinking, 180 s commands, temperature 0.6, the new prompt and the 200-step limit changed together. We don't know which carried the gain, and the 30-minute pattern cannot tell them apart.
+- **Clock.** Harbor's timers run on the WSL clock, which ran slow under load: whole-block ratios from 0.998 down to 0.971 against Windows time, with WSL restarted before a block whenever a reading fell below 0.97. All 23 timeouts fired at the configured limits, but in real time those trials ran 2 to 90 s past them. One of them passed (tune-mjcf, 905 s of 900); without it the run is 57.
+- **Network.** Two verifiers timed out while downloading CUDA wheels over a slow home connection. Under a rule fixed before the run we paused until the connection recovered, then reran them and three trials the pause had interrupted. The reruns are logged in the data branch, and the original trial folders are kept.
+- **Next:** context management (97% of tokens are re-sent input), a time budget that cuts long thinking on short tasks, and an ablation of the tool agent's ingredients.
 
 ## 8. Team contributions
 
-TODO: each of us writes our own line.
+*(TODO: confirm each line with its owner.)*
+- **Ruoshi Zhang:** evaluation pipeline and Windows runner, every full run and experiment, the text-agent fixes, the three-arm comparison, the tool-calling agent, this writeup.
+- **Preston Zhao:** repository owner and reviews; parser and edge-case fixes; the LangGraph port and controlled-experiment tooling.
+- **Andrew Reichert:** initial repository setup; a separate LangGraph supervisor/coder/tester agent.
