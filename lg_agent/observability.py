@@ -39,12 +39,21 @@ def _extract_step_info(i: int, msg: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 def analyze_trajectory_turns(trajectory: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Analyze trajectory messages to extract consecutive turn streaks and warning counts."""
+    """Analyze trajectory messages to extract streaks, tool errors, duplicate calls, and timing metrics."""
     streaks_by_agent: Dict[str, List[int]] = {}
     current_agent = None
     current_streak = 0
     warnings_by_agent: Dict[str, int] = {}
     total_warnings = 0
+    
+    thinking_exhaustion_count = 0
+    delegations_by_worker: Dict[str, int] = {}
+    action_rejections = 0
+    tool_non_zero_exits = 0
+    seen_tool_calls: set[str] = set()
+    duplicate_tool_call_count = 0
+    llm_time_sec = 0.0
+    tool_time_sec = 0.0
 
     for msg in trajectory:
         mtype = msg.get("type", "")
@@ -52,9 +61,38 @@ def analyze_trajectory_turns(trajectory: List[Dict[str, Any]]) -> Dict[str, Any]
         name = msg.get("name")
         tool_calls = msg.get("tool_calls") or []
         tool_names = [tc.get("name") for tc in tool_calls if isinstance(tc, dict)]
+        duration = float(msg.get("duration_sec", 0.0) or 0.0)
+        out_tok = int(msg.get("output_tokens", 0) or 0)
+
+        # Track timing breakdown
+        if mtype == "AIMessage":
+            llm_time_sec += duration
+            if out_tok >= 7500:
+                thinking_exhaustion_count += 1
+
+            for tc in tool_calls:
+                if isinstance(tc, dict):
+                    t_name = tc.get("name", "")
+                    t_args = tc.get("args") or {}
+                    call_signature = f"{t_name}::{json.dumps(t_args, sort_keys=True)}"
+                    if call_signature in seen_tool_calls:
+                        duplicate_tool_call_count += 1
+                    else:
+                        seen_tool_calls.add(call_signature)
+
+                    if t_name == "Delegate" and isinstance(t_args, dict):
+                        worker = t_args.get("worker", "Unknown")
+                        delegations_by_worker[worker] = delegations_by_worker.get(worker, 0) + 1
+
+        elif mtype == "ToolMessage":
+            tool_time_sec += duration
+            if "Action rejected:" in content or content.startswith("Error:"):
+                action_rejections += 1
+            if "Exit code:" in content and not re.search(r'Exit code:\s*0\b', content):
+                tool_non_zero_exits += 1
 
         # Count loop warnings triggered
-        if mtype == "HumanMessage" and "SYSTEM WARNING: You are trapped in a loop" in content:
+        if mtype == "HumanMessage" and ("SYSTEM WARNING:" in content or "SYSTEM CIRCUIT BREAKER:" in content):
             total_warnings += 1
             if current_agent:
                 warnings_by_agent[current_agent] = warnings_by_agent.get(current_agent, 0) + 1
@@ -87,6 +125,13 @@ def analyze_trajectory_turns(trajectory: List[Dict[str, Any]]) -> Dict[str, Any]
         "streaks_by_agent": streaks_by_agent,
         "warnings_count": total_warnings,
         "warnings_by_agent": warnings_by_agent,
+        "thinking_exhaustions": thinking_exhaustion_count,
+        "duplicate_tool_calls": duplicate_tool_call_count,
+        "action_rejections": action_rejections,
+        "tool_non_zero_exits": tool_non_zero_exits,
+        "delegations_by_worker": delegations_by_worker,
+        "llm_time_sec": round(llm_time_sec, 2),
+        "tool_time_sec": round(tool_time_sec, 2),
     }
 
 def update_runs_index(runs_dir: str, metadata: RunMetadata, rel_path: str):
@@ -96,12 +141,13 @@ def update_runs_index(runs_dir: str, metadata: RunMetadata, rel_path: str):
     total_tokens = metadata.total_input_tokens + metadata.total_output_tokens
     tokens_str = f"{total_tokens} ({metadata.total_input_tokens} In / {metadata.total_output_tokens} Out)"
     reward_points = 1 if metadata.final_status == "success" else 0
-    new_row = f"| [{filename}]({rel_path}) | {metadata.test_name} | {metadata.execution_time_sec:.2f} | {tokens_str} | `{metadata.final_status}` | {reward_points} |\n"
+    reasoning_str = getattr(metadata, "reasoning_effort", "low")
+    new_row = f"| {filename} | {metadata.test_name} | `{reasoning_str}` | {metadata.execution_time_sec:.2f} | {tokens_str} | `{metadata.final_status}` | {reward_points} |\n"
 
     header = (
         "# Runs Index\n\n"
-        "| Run File | Task Name | Run Time (s) | Token Count | Final Status | Reward Points |\n"
-        "|---|---|---|---|---|---|\n"
+        "| Run File | Task Name | Reasoning | Run Time (s) | Token Count | Final Status | Reward Points |\n"
+        "|---|---|---|---|---|---|---|\n"
     )
 
     if not os.path.exists(index_path):
@@ -163,12 +209,18 @@ def log_run(metadata: RunMetadata):
         f.write(f"# Run Report: {metadata.test_name}\n\n")
         f.write(f"- **Run ID:** `{metadata.run_id}`\n")
         f.write(f"- **Timestamp:** {metadata.timestamp}\n")
+        f.write(f"- **Reasoning Effort:** {metadata.reasoning_effort}\n")
         f.write(f"- **Status:** `{metadata.final_status}`\n")
         f.write(f"- **Execution Time:** {metadata.execution_time_sec:.2f}s\n")
         f.write(f"- **Tokens:** {metadata.total_input_tokens} In / {metadata.total_output_tokens} Out\n")
         f.write(f"- **Role Tokens:** {role_tokens_summary}\n")
         f.write(f"- **Max Consecutive Turns:** {telemetry.get('overall_max_consecutive_turns', 0)} ({agent_max_summary})\n")
-        f.write(f"- **Loop Warnings Triggered:** {telemetry.get('warnings_count', 0)}\n\n")
+        f.write(f"- **Loop Warnings Triggered:** {telemetry.get('warnings_count', 0)}\n")
+        f.write(f"- **Thinking Exhaustions (>=7500 out tokens):** {telemetry.get('thinking_exhaustions', 0)}\n")
+        f.write(f"- **Duplicate Tool Calls:** {telemetry.get('duplicate_tool_calls', 0)}\n")
+        f.write(f"- **Tool Non-Zero Exits / Rejections:** {telemetry.get('tool_non_zero_exits', 0)} exits / {telemetry.get('action_rejections', 0)} rejections\n")
+        f.write(f"- **Delegations by Worker:** {telemetry.get('delegations_by_worker', {})}\n")
+        f.write(f"- **Time Breakdown:** LLM: {telemetry.get('llm_time_sec', 0.0)}s | Tools/Env: {telemetry.get('tool_time_sec', 0.0)}s\n\n")
 
         if metadata.trajectory:
             f.write("## Step Execution Summary\n\n")

@@ -1,2 +1,0 @@
-# Task Detail Report
-

@@ -37,6 +37,7 @@ class RunMetadata(BaseModel):
     run_id: str = Field(default_factory=uuid7, description="Unique identifier for the run.")
     agent_version: str = Field(..., description="The version of the agent used.")
     test_name: str = Field(..., description="The name of the test/task executed.")
+    reasoning_effort: str = Field("low", description="Reasoning effort tier used ('low' or 'medium').")
     total_input_tokens: int = Field(0, description="Total input tokens consumed.")
     total_output_tokens: int = Field(0, description="Total output tokens consumed.")
     tokens_by_agent: Dict[str, int] = Field(default_factory=dict, description="Total tokens consumed per agent role.")
@@ -44,4 +45,4 @@ class RunMetadata(BaseModel):
     final_status: str = Field("running", description="Status of the run (e.g., success, timeout, error).")
     turn_telemetry: Optional[Dict[str, Any]] = Field(default=None, description="Turn streak statistics and loop warning counts.")
     trajectory: List[Dict[str, Any]] = Field(default_factory=list, description="List of messages/actions taken.")
-    timestamp: datetime.datetime = Field(default_factory=datetime.datetime.utcnow, description="Time of run.")
+    timestamp: datetime.datetime = Field(default_factory=lambda: datetime.datetime.now(datetime.timezone.utc), description="Time of run.")
