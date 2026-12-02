@@ -1,0 +1,12 @@
+agent time limit per task from ~/terminal-bench-2-1/tasks/<task>/task.toml [agent] timeout_sec (task commit 7131e43; 89 tasks). At 1x (configs/run-tool-1x.yaml) each task runs at exactly this limit.
+counts: 10 min (600 s): 1, 12.5 min (750 s): 1, 15 min (900 s): 48, 20 min (1200 s): 5, 30 min (1800 s): 17, 40 min (2400 s): 2, 60 min (3600 s): 13, 120 min (7200 s): 1, 200 min (12000 s): 1
+10 min (1): modernize-scientific-stack
+12.5 min (1): overfull-hbox
+15 min (48): adaptive-rejection-sampler build-cython-ext build-pmars cancel-async-tasks chess-best-move cobol-modernization configure-git-webserver count-dataset-tokens db-wal-recovery extract-elf fix-code-vulnerability fix-git gcode-to-text git-leak-recovery git-multibranch gpt2-codegolf headless-terminal hf-model-inference kv-store-grpc largest-eigenval log-summary-date-ranges make-doom-for-mips merge-diff-arc-agi-task model-extraction-relu-logits multi-source-data-merger nginx-request-logging openssl-selfsigned-cert password-recovery polyglot-c-py polyglot-rust-c prove-plus-comm pypi-server pytorch-model-cli pytorch-model-recovery qemu-alpine-ssh qemu-startup query-optimize raman-fitting regex-log sanitize-git-repo sparql-university sqlite-db-truncate sqlite-with-gcov torch-pipeline-parallelism torch-tensor-parallelism tune-mjcf vulnerable-secret write-compressor
+20 min (5): break-filter-js-from-html code-from-image constraints-scheduling financial-document-processor large-scale-text-editing
+30 min (17): crack-7z-hash custom-memory-heap-crash dna-assembly dna-insert extract-moves-from-video feal-differential-cryptanalysis feal-linear-cryptanalysis filter-js-from-html llm-inference-batching-scheduler mailman make-mips-interpreter mcmc-sampling-stan mteb-retrieve path-tracing path-tracing-reverse protein-assembly rstan-to-pystan
+40 min (2): compile-compcert schemelike-metacircular-eval
+60 min (13): bn-fit-modify caffe-cifar-10 circuit-fibsqrt distribution-search fix-ocaml-gc install-windows-3.11 mteb-leaderboard portfolio-optimization regex-chess reshard-c4-data train-fasttext video-processing winning-avg-corewars
+120 min (1): sam-cell-seg
+200 min (1): build-pov-ray
+decision (Ruoshi 12-01 20:12): organizer's latest rule = each task's default limit with no 60-minute cap (the 60 minutes on the Kaggle page was an error); sam-cell-seg (120 min) and build-pov-ray (200 min) run at their own limits.

@@ -1,0 +1,13 @@
+tool agent 1x runs settings, recorded 2026-12-01 20:13:22 CST
+commit: f11ff25da4d4137a7aec6f0d105984cd24c101e1 fix(config): cap the tool agent at 54 WSL minutes (branch ruoshi/feat-tool-agent, parent e0008c7); tests: 157 passed in 4.58s
+harbor --version: 0.24.0; venv freeze jobs/tool1x-env.txt (114 lines)
+Terminal-Bench task checkout: ~/terminal-bench-2-1 commit 7131e4375048a0e408a8fb404b5f499d726b695b, changed files 0, tasks with task.toml 89
+env file: base .env.op.local (no ENV_FILE), variable names: LLM_BASE_URL LLM_MODEL LLM_API_KEY LLM_MAX_TOKENS (AGENT_/TOOL_AGENT_/LLM_REASONING_EFFORT lines: 0)
+settings check (dummy key): tool settings (plain): 0.6 8192 True 16384 200 180 5 True []  OK
+settings check (dummy key): tool settings (env): 0.6 8192 True 16384 200 180 5 True []  OK
+job config: N_CONCURRENT=2 RUN_CONFIG=configs/run-tool-1x.yaml ./scripts/run_full.sh subset jobs/tool1x-<run>-b<k> <tasks>; harbor --print-config for git-leak-recovery: import_path agent.tool_agent:ToolCallAgent agent_timeout_multiplier None max_timeout_sec None (unset = each task own limit)
+configs/run-tool-1x.yaml sha256 384a79999e512965
+task limits: jobs/tool1x-task-limits.txt: counts: 10 min (600 s): 1, 12.5 min (750 s): 1, 15 min (900 s): 48, 20 min (1200 s): 5, 30 min (1800 s): 17, 40 min (2400 s): 2, 60 min (3600 s): 13, 120 min (7200 s): 1, 200 min (12000 s): 1
+jobs: 1 trial per task, concurrency 2, one block at a time; plan jobs/tool1x-plan.txt (run 1 = jobs 1-7, run 2 = jobs 8-14; = x2 run 1 blocks); blocks jobs/tool1x-blocks.txt
+clock rule (Ruoshi 12-01): 120 s reading before each block; < 0.97 -> WSL restart first; start only if >= 0.92; < 0.92 after a restart -> HOLD; no WSL restart inside a block; PAIR at block start/end and any resume (jobs/tool1x-clockpair.log)
+current_clocksource: tsc (not changed; available: tsc hyperv_clocksource_tsc_page hyperv_clocksource_msr acpi_pm )

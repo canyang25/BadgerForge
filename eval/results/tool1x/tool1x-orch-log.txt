@@ -1,0 +1,235 @@
+12-01 20:13:28 orchestrator started (pid 1232), 14 jobs in the plan
+12-01 20:13:28 clock check (start of block 1 tool1x-1-b1)
+12-01 20:15:29    CLOCK 2026-12-01 20:15:29 CST [start of block 1 tool1x-1-b1] wsl 120.23 s / windows 120.23 s = ratio 0.9999 (+-0.0018); 1800 s limit = 1800 s real, 900 s = 900 s
+12-01 20:15:29 == JOB 1/14 jobs/tool1x-1-b1 (t1x1b1, 13 tasks): START
+12-01 20:15:29    clock pair: PAIR mono=9285.438 win_before_ms=1796177729588 win_after_ms=1796177729760
+12-01 20:15:30 gate: ruoshi/feat-tool-agent f11ff25 clean; tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 20:15:39    harbor pid 1526 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-01 20:15:39    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b1 (+13 -i task filters: nginx-request-logging rstan-to-pystan build-pmars fix-ocaml-gc reshard-c4-data merge-diff-arc-agi-task pytorch-model-cli feal-differential-cryptanalysis qemu-startup dna-assembly mteb-leaderboard extract-moves-from-video vulnerable-secret); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-01 20:15:39    job config jobs/tool1x-1-b1/2026-12-01__20-15-31/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-01 20:15:39    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-01 20:15:39    tool check: OK
+12-01 20:19:32 run 1 block 1 started 20:15:29 stopped for the Inkling screen (Ruoshi 12-01: screen before run 1); job dir moved to jobs/extra/tool1x-before-inkling-screen/ (not used); run 1 starts again from block 1 after the screen
+12-01 20:21:26 orchestrator started (pid 4879), 1 jobs in the plan
+12-01 20:21:26 clock check (start of block 1 inkling-screen)
+12-01 20:23:27    CLOCK 2026-12-01 20:23:27 CST [start of block 1 inkling-screen] wsl 120.22 s / windows 120.45 s = ratio 0.9980 (+-0.0017); 1800 s limit = 1804 s real, 900 s = 902 s
+12-01 20:23:27 == JOB 1/1 jobs/inkling-screen (inkling, 12 tasks): START
+12-01 20:23:27    clock pair: PAIR mono=9762.911 win_before_ms=1796178207739 win_after_ms=1796178207923
+12-01 20:23:29 gate: ruoshi/feat-tool-agent f11ff25 clean; model inkling-2-mini (env file /home/yuhez/inkling-env/inkling.env); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 20:23:39    harbor pid 5221 (session t1xjob); key set: True; env: ENV_FILE='/home/yuhez/inkling-env/inkling.env' LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='inkling-2-mini' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-01 20:23:39    unexpected settings in the harbor process env: ['ENV_FILE']
+12-01 20:23:39    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/inkling-screen (+12 -i task filters: chess-best-move mcmc-sampling-stan cancel-async-tasks polyglot-c-py cobol-modernization model-extraction-relu-logits feal-differential-cryptanalysis filter-js-from-html query-optimize extract-elf db-wal-recovery build-cython-ext); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-01 20:23:39    job config jobs/inkling-screen/2026-12-01__20-23-30/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-01 20:23:39    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-01 20:23:39    model in the harbor process environment: LLM_MODEL='inkling-2-mini', agent resolves to inkling-2-mini (want inkling-2-mini) -> OK
+12-01 20:23:39    tool check: MISMATCH
+12-01 20:23:39 stopping job session: harbor process check failed
+12-01 20:23:47 stopped 2 leftover containers (not removed)
+12-01 20:23:47 FAIL harbor process check for jobs/inkling-screen; log tail: == 2026-12-01 20:23:30 CST inkling screen subset jobs/inkling-screen (HEAD f11ff25, ENV_FILE /home/yuhez/inkling-env/inkling.env) | Job: jobs/inkling-screen   tasks: 12   trials each: 1   concurrency: 2   config: configs/run-tool-1x.yaml | 
+12-01 20:23:47 FAIL orchestrator stopped at job 1 jobs/inkling-screen
+12-01 20:24:03 Inkling screen attempt of 20:23:27 stopped by my process check (ENV_FILE flagged, though it is the intended screen env file; check fixed to allow exactly T1X_ENVFILE); 2 in-flight trials without results; job dir moved to jobs/extra/inkling-screen-aborted-by-check/; screen restarts fresh
+12-01 20:24:08 orchestrator started (pid 6503), 1 jobs in the plan
+12-01 20:24:08 clock check (start of block 1 inkling-screen)
+12-01 20:26:09    CLOCK 2026-12-01 20:26:09 CST [start of block 1 inkling-screen] wsl 120.22 s / windows 120.47 s = ratio 0.9979 (+-0.0016); 1800 s limit = 1804 s real, 900 s = 902 s
+12-01 20:26:09 == JOB 1/1 jobs/inkling-screen (inkling, 12 tasks): START
+12-01 20:26:09    clock pair: PAIR mono=9924.504 win_before_ms=1796178369682 win_after_ms=1796178369863
+12-01 20:26:11 gate: ruoshi/feat-tool-agent f11ff25 clean; model inkling-2-mini (env file /home/yuhez/inkling-env/inkling.env); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 20:26:21    harbor pid 6833 (session t1xjob); key set: True; env: ENV_FILE='/home/yuhez/inkling-env/inkling.env' LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='inkling-2-mini' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-01 20:26:21    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/inkling-screen (+12 -i task filters: chess-best-move mcmc-sampling-stan cancel-async-tasks polyglot-c-py cobol-modernization model-extraction-relu-logits feal-differential-cryptanalysis filter-js-from-html query-optimize extract-elf db-wal-recovery build-cython-ext); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-01 20:26:21    job config jobs/inkling-screen/2026-12-01__20-26-12/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-01 20:26:21    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-01 20:26:21    model in the harbor process environment: LLM_MODEL='inkling-2-mini', agent resolves to inkling-2-mini (want inkling-2-mini) -> OK
+12-01 20:26:21    tool check: OK
+12-01 20:27:21 harbor exited for jobs/inkling-screen: done 0, usual 0, este 0, vto 0, unfinished 0, not started 0, other 12
+12-01 20:27:21 HOLD (failure rule): jobs/inkling-screen finished except trials that fit neither rule: other=['build-cython-ext__NzikgV5 exception=RuntimeError reward=None', 'cancel-async-tasks__CLGPidA exception=RuntimeError reward=None', 'chess-best-move__kEVSbN7 exception=RuntimeError reward=None', 'cobol-modernization__cjmvnri exception=RuntimeError reward=None', 'db-wal-recovery__79p6Ng3 exception=RuntimeError reward=None', 'extract-elf__dSQ2YYB exception=RuntimeError reward=None', 'feal-differential-cryptanalysis__PQBK3ES exception=RuntimeError reward=None', 'filter-js-from-html__S3wRDum exception=RuntimeError reward=None', 'mcmc-sampling-stan__P7aXzV4 exception=RuntimeError reward=None', 'model-extraction-relu-logits__MXXZfm5 exception=RuntimeError reward=None', 'polyglot-c-py__tc7Yxex exception=RuntimeError reward=None', 'query-optimize__bBtCZp7 exception=RuntimeError reward=None'] dup=[] extra=[]; not rerun; waiting for jobs/tool1x-decide-inkling-screen.txt (rerun|accept); Ruoshi decides
+12-01 20:28:51 RERUN jobs/inkling-screen: build-cython-ext__NzikgV5 (decision: rerun; RuntimeError: Docker compose command failed for environment build-cython-ext. Command: docker compose --project-name build-cython-ext_) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/build-cython-ext__NzikgV5-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: cancel-async-tasks__CLGPidA (decision: rerun; RuntimeError: Docker compose command failed for environment cancel-async-tasks. Command: docker compose --project-name cancel-async-ta) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/cancel-async-tasks__CLGPidA-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: chess-best-move__kEVSbN7 (decision: rerun; RuntimeError: Docker compose command failed for environment chess-best-move. Command: docker compose --project-name chess-best-move__k) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/chess-best-move__kEVSbN7-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: cobol-modernization__cjmvnri (decision: rerun; RuntimeError: Docker compose command failed for environment cobol-modernization. Command: docker compose --project-name cobol-moderniz) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/cobol-modernization__cjmvnri-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: db-wal-recovery__79p6Ng3 (decision: rerun; RuntimeError: Docker compose command failed for environment db-wal-recovery. Command: docker compose --project-name db-wal-recovery__7) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/db-wal-recovery__79p6Ng3-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: extract-elf__dSQ2YYB (decision: rerun; RuntimeError: Docker compose command failed for environment extract-elf. Command: docker compose --project-name extract-elf__dsq2yyb__) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/extract-elf__dSQ2YYB-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: feal-differential-cryptanalysis__PQBK3ES (decision: rerun; RuntimeError: Docker compose command failed for environment feal-differential-cryptanalysis. Command: docker compose --project-name fe) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/feal-differential-cryptanalysis__PQBK3ES-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: filter-js-from-html__S3wRDum (decision: rerun; RuntimeError: Docker compose command failed for environment filter-js-from-html. Command: docker compose --project-name filter-js-from) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/filter-js-from-html__S3wRDum-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: mcmc-sampling-stan__P7aXzV4 (decision: rerun; RuntimeError: Docker compose command failed for environment mcmc-sampling-stan. Command: docker compose --project-name mcmc-sampling-s) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/mcmc-sampling-stan__P7aXzV4-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: model-extraction-relu-logits__MXXZfm5 (decision: rerun; RuntimeError: Docker compose command failed for environment model-extraction-relu-logits. Command: docker compose --project-name model) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/model-extraction-relu-logits__MXXZfm5-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: polyglot-c-py__tc7Yxex (decision: rerun; RuntimeError: Docker compose command failed for environment polyglot-c-py. Command: docker compose --project-name polyglot-c-py__tc7yx) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/polyglot-c-py__tc7Yxex-1796178531
+12-01 20:28:51 RERUN jobs/inkling-screen: query-optimize__bBtCZp7 (decision: rerun; RuntimeError: Docker compose command failed for environment query-optimize. Command: docker compose --project-name query-optimize__bbt) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/inkling-screen/query-optimize__bBtCZp7-1796178531
+12-01 20:28:52    clock pair: PAIR mono=10086.377 win_before_ms=1796178531896 win_after_ms=1796178532077
+12-01 20:28:52 RERUN jobs/inkling-screen via run_full.sh resume, concurrency 2: not started: chess-best-move mcmc-sampling-stan cancel-async-tasks polyglot-c-py cobol-modernization model-extraction-relu-logits feal-differential-cryptanalysis filter-js-from-html query-optimize extract-elf db-wal-recovery build-cython-ext
+12-01 20:28:53 gate: ruoshi/feat-tool-agent f11ff25 clean; model inkling-2-mini (env file /home/yuhez/inkling-env/inkling.env); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 20:29:03    harbor pid 17614 (session t1xjob); key set: True; env: ENV_FILE='/home/yuhez/inkling-env/inkling.env' LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='inkling-2-mini' N_CONCURRENT='2'
+12-01 20:29:03    harbor args: jobs resume -p jobs/inkling-screen/2026-12-01__20-26-12 -f CancelledError -f APIConnectionError -f APITimeoutError -f InternalServerError -f RateLimitError -f AuthenticationError -f EnvironmentStartTimeoutError
+12-01 20:29:03    job config jobs/inkling-screen/2026-12-01__20-26-12/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-01 20:29:03    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-01 20:29:03    model in the harbor process environment: LLM_MODEL='inkling-2-mini', agent resolves to inkling-2-mini (want inkling-2-mini) -> OK
+12-01 20:29:03    tool check: OK
+12-01 21:14:30 harbor exited for jobs/inkling-screen: done 12, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-01 21:14:30 JOB DONE 1/1 jobs/inkling-screen: 12/12 trials
+12-01 21:14:30    clock pair: PAIR mono=12820.067 win_before_ms=1796181270581 win_after_ms=1796181270770
+12-01 21:14:30 BLOCK DONE 1/1 jobs/inkling-screen
+12-01 21:14:30 clock check (after the last block (block 1))
+12-01 21:16:31    CLOCK 2026-12-01 21:16:31 CST [after the last block (block 1)] wsl 120.22 s / windows 120.45 s = ratio 0.9981 (+-0.0017); 1800 s limit = 1803 s real, 900 s = 902 s
+12-01 21:16:31 INKLING SCREEN DONE
+12-01 21:16:33 switch back to the base env (no ENV_FILE): gate ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 21:16:33 run 1 start requested (tool1x-start.sh with jobs/tool1x-plan.txt in tmux t1xnext)
+12-01 21:16:40 orchestrator started (pid 53530), 14 jobs in the plan
+12-01 21:16:40 clock check (start of block 1 tool1x-1-b1)
+12-01 21:18:40    CLOCK 2026-12-01 21:18:40 CST [start of block 1 tool1x-1-b1] wsl 120.23 s / windows 120.47 s = ratio 0.9980 (+-0.0017); 1800 s limit = 1804 s real, 900 s = 902 s
+12-01 21:18:40 == JOB 1/14 jobs/tool1x-1-b1 (t1x1b1, 13 tasks): START
+12-01 21:18:41    clock pair: PAIR mono=13069.910 win_before_ms=1796181520935 win_after_ms=1796181521115
+12-01 21:18:42 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 21:18:43 docker network prune -f before launch: 3 -> 3 networks
+12-01 21:18:52    harbor pid 53919 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-01 21:18:52    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b1 (+13 -i task filters: nginx-request-logging rstan-to-pystan build-pmars fix-ocaml-gc reshard-c4-data merge-diff-arc-agi-task pytorch-model-cli feal-differential-cryptanalysis qemu-startup dna-assembly mteb-leaderboard extract-moves-from-video vulnerable-secret); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-01 21:18:52    job config jobs/tool1x-1-b1/2026-12-01__21-18-44/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-01 21:18:52    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-01 21:18:52    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-01 21:18:52    tool check: OK
+12-01 22:57:59 harbor exited for jobs/tool1x-1-b1: done 13, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-01 22:57:59 JOB DONE 1/14 jobs/tool1x-1-b1: 13/13 trials
+12-01 22:58:00    clock pair: PAIR mono=19014.724 win_before_ms=1796187479836 win_after_ms=1796187480025
+12-01 22:58:00 BLOCK DONE 1/14 jobs/tool1x-1-b1
+12-01 22:58:00 clock check (start of block 2 tool1x-1-b2)
+12-01 23:00:00    CLOCK 2026-12-01 23:00:00 CST [start of block 2 tool1x-1-b2] wsl 120.22 s / windows 120.47 s = ratio 0.9979 (+-0.0017); 1800 s limit = 1804 s real, 900 s = 902 s
+12-01 23:00:00 == JOB 2/14 jobs/tool1x-1-b2 (t1x1b2, 13 tasks): START
+12-01 23:00:01    clock pair: PAIR mono=19135.620 win_before_ms=1796187600993 win_after_ms=1796187601176
+12-01 23:00:03 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-01 23:00:06 docker network prune -f before launch: 3 -> 3 networks
+12-01 23:00:15    harbor pid 119314 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-01 23:00:15    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b2 (+13 -i task filters: cobol-modernization hf-model-inference pytorch-model-recovery write-compressor large-scale-text-editing build-pov-ray portfolio-optimization feal-linear-cryptanalysis install-windows-3.11 regex-chess make-doom-for-mips polyglot-c-py winning-avg-corewars); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-01 23:00:15    job config jobs/tool1x-1-b2/2026-12-01__23-00-06/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-01 23:00:15    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-01 23:00:15    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-01 23:00:15    tool check: OK
+12-02 02:15:45 orchestrator started (pid 189345), 14 jobs in the plan
+12-02 02:15:45    clock pair: PAIR mono=30839.588 win_before_ms=1796199345821 win_after_ms=1796199346011
+12-02 02:15:45 RERUN jobs/tool1x-1-b2: winning-avg-corewars__jcSMbia (unfinished: no result.json; no readable result.json (killed or crashed before harbor wrote it)) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-1-b2/winning-avg-corewars__jcSMbia-1796199345
+12-02 02:15:45 RERUN jobs/tool1x-1-b2: write-compressor__igbUPHj (unfinished: no result.json; no readable result.json (killed or crashed before harbor wrote it)) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-1-b2/write-compressor__igbUPHj-1796199345
+12-02 02:15:45 RERUN jobs/tool1x-1-b2: pytorch-model-recovery__wmK7vQN (verifier timeout; VerifierTimeoutError: Verifier execution timed out after 900.0 seconds) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-1-b2/pytorch-model-recovery__wmK7vQN-1796199345
+12-02 02:15:45 RERUN jobs/tool1x-1-b2 via run_full.sh resume, concurrency 1: unfinished: winning-avg-corewars__jcSMbia write-compressor__igbUPHj; verifier timeout (moved out): pytorch-model-recovery__wmK7vQN
+12-02 02:15:47 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 02:15:51 docker network prune -f before launch: 5 -> 3 networks
+12-02 02:16:00    harbor pid 189551 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2'
+12-02 02:16:00    harbor args: jobs resume -p jobs/tool1x-1-b2/2026-12-01__23-00-06 -f CancelledError -f APIConnectionError -f APITimeoutError -f InternalServerError -f RateLimitError -f AuthenticationError -f EnvironmentStartTimeoutError
+12-02 02:16:00    job config jobs/tool1x-1-b2/2026-12-01__23-00-06/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 1, n_attempts None -> OK
+12-02 02:16:00    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 02:16:00    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 02:16:00    tool check: OK
+12-02 03:46:39 harbor exited for jobs/tool1x-1-b2: done 13, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-02 03:46:39 JOB DONE 2/14 jobs/tool1x-1-b2: 13/13 trials
+12-02 03:46:39    clock pair: PAIR mono=36269.158 win_before_ms=1796204799465 win_after_ms=1796204799654
+12-02 03:46:39 BLOCK DONE 2/14 jobs/tool1x-1-b2
+12-02 03:46:39 clock check (start of block 3 tool1x-1-b3)
+12-02 03:48:40    CLOCK 2026-12-02 03:48:40 CST [start of block 3 tool1x-1-b3] wsl 120.22 s / windows 121.11 s = ratio 0.9927 (+-0.0017); 1800 s limit = 1813 s real, 900 s = 907 s
+12-02 03:48:40 == JOB 3/14 jobs/tool1x-1-b3 (t1x1b3, 13 tasks): START
+12-02 03:48:41    clock pair: PAIR mono=36390.028 win_before_ms=1796204921228 win_after_ms=1796204921405
+12-02 03:48:43 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 03:48:46 docker network prune -f before launch: 3 -> 3 networks
+12-02 03:48:55    harbor pid 220883 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-02 03:48:55    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b3 (+13 -i task filters: crack-7z-hash tune-mjcf openssl-selfsigned-cert kv-store-grpc circuit-fibsqrt distribution-search sparql-university log-summary-date-ranges torch-pipeline-parallelism video-processing dna-insert cancel-async-tasks make-mips-interpreter); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-02 03:48:55    job config jobs/tool1x-1-b3/2026-12-02__03-48-47/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-02 03:48:55    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 03:48:55    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 03:48:55    tool check: OK
+12-02 05:21:39 harbor exited for jobs/tool1x-1-b3: done 13, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-02 05:21:39 JOB DONE 3/14 jobs/tool1x-1-b3: 13/13 trials
+12-02 05:21:40    clock pair: PAIR mono=41941.228 win_before_ms=1796210499947 win_after_ms=1796210500135
+12-02 05:21:40 BLOCK DONE 3/14 jobs/tool1x-1-b3
+12-02 05:21:40 clock check (start of block 4 tool1x-1-b4)
+12-02 05:23:41    CLOCK 2026-12-02 05:23:41 CST [start of block 4 tool1x-1-b4] wsl 120.21 s / windows 120.83 s = ratio 0.9949 (+-0.0016); 1800 s limit = 1809 s real, 900 s = 905 s
+12-02 05:23:41 == JOB 4/14 jobs/tool1x-1-b4 (t1x1b4, 13 tasks): START
+12-02 05:23:41    clock pair: PAIR mono=42062.106 win_before_ms=1796210621457 win_after_ms=1796210621624
+12-02 05:23:43 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 05:23:46 docker network prune -f before launch: 3 -> 3 networks
+12-02 05:23:56    harbor pid 279531 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-02 05:23:56    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b4 (+13 -i task filters: code-from-image caffe-cifar-10 llm-inference-batching-scheduler multi-source-data-merger sqlite-db-truncate path-tracing-reverse db-wal-recovery raman-fitting sam-cell-seg schemelike-metacircular-eval mteb-retrieve extract-elf password-recovery); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-02 05:23:56    job config jobs/tool1x-1-b4/2026-12-02__05-23-47/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-02 05:23:56    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 05:23:56    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 05:23:56    tool check: OK
+12-02 07:43:21 harbor exited for jobs/tool1x-1-b4: done 13, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-02 07:43:21 JOB DONE 4/14 jobs/tool1x-1-b4: 13/13 trials
+12-02 07:43:21    clock pair: PAIR mono=50394.324 win_before_ms=1796219001721 win_after_ms=1796219001897
+12-02 07:43:21 BLOCK DONE 4/14 jobs/tool1x-1-b4
+12-02 07:43:21 clock check (start of block 5 tool1x-1-b5)
+12-02 07:45:23    CLOCK 2026-12-02 07:45:23 CST [start of block 5 tool1x-1-b5] wsl 120.23 s / windows 120.97 s = ratio 0.9939 (+-0.0017); 1800 s limit = 1811 s real, 900 s = 906 s
+12-02 07:45:23 == JOB 5/14 jobs/tool1x-1-b5 (t1x1b5, 13 tasks): START
+12-02 07:45:23    clock pair: PAIR mono=50515.206 win_before_ms=1796219123358 win_after_ms=1796219123540
+12-02 07:45:25 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 07:45:28 docker network prune -f before launch: 3 -> 3 networks
+12-02 07:45:37    harbor pid 353869 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-02 07:45:37    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b5 (+13 -i task filters: headless-terminal gcode-to-text fix-code-vulnerability train-fasttext constraints-scheduling git-multibranch pypi-server mcmc-sampling-stan financial-document-processor query-optimize mailman sqlite-with-gcov bn-fit-modify); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-02 07:45:37    job config jobs/tool1x-1-b5/2026-12-02__07-45-29/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-02 07:45:37    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 07:45:37    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 07:45:37    tool check: OK
+12-02 09:53:21 harbor exited for jobs/tool1x-1-b5: done 13, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-02 09:53:21 JOB DONE 5/14 jobs/tool1x-1-b5: 13/13 trials
+12-02 09:53:22    clock pair: PAIR mono=58046.343 win_before_ms=1796226801966 win_after_ms=1796226802156
+12-02 09:53:22 BLOCK DONE 5/14 jobs/tool1x-1-b5
+12-02 09:53:22 clock check (start of block 6 tool1x-1-b6)
+12-02 09:55:25    CLOCK 2026-12-02 09:55:25 CST [start of block 6 tool1x-1-b6] wsl 120.23 s / windows 123.38 s = ratio 0.9745 (+-0.0016); 1800 s limit = 1847 s real, 900 s = 924 s
+12-02 09:55:25 == JOB 6/14 jobs/tool1x-1-b6 (t1x1b6, 12 tasks): START
+12-02 09:55:26    clock pair: PAIR mono=58167.246 win_before_ms=1796226926052 win_after_ms=1796226926229
+12-02 09:55:28 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 09:55:31 docker network prune -f before launch: 3 -> 3 networks
+12-02 09:55:41    harbor pid 422891 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-02 09:55:41    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b6 (+12 -i task filters: qemu-alpine-ssh break-filter-js-from-html sanitize-git-repo largest-eigenval configure-git-webserver fix-git gpt2-codegolf torch-tensor-parallelism adaptive-rejection-sampler overfull-hbox modernize-scientific-stack build-cython-ext); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-02 09:55:41    job config jobs/tool1x-1-b6/2026-12-02__09-55-31/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-02 09:55:41    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 09:55:41    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 09:55:41    tool check: OK
+12-02 11:13:40 harbor exited for jobs/tool1x-1-b6: done 11, usual 0, este 0, vto 1, unfinished 0, not started 0, other 0
+12-02 11:13:41    clock pair: PAIR mono=62739.156 win_before_ms=1796231621472 win_after_ms=1796231621644
+12-02 11:13:41 RERUN jobs/tool1x-1-b6: torch-tensor-parallelism__tuzuA6n (verifier timeout; VerifierTimeoutError: Verifier execution timed out after 900.0 seconds) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-1-b6/torch-tensor-parallelism__tuzuA6n-1796231621
+12-02 11:13:41 RERUN jobs/tool1x-1-b6 via run_full.sh resume, concurrency 1: verifier timeout (moved out): torch-tensor-parallelism__tuzuA6n
+12-02 11:13:43 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 11:13:47 docker network prune -f before launch: 3 -> 3 networks
+12-02 11:13:56    harbor pid 471454 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2'
+12-02 11:13:56    harbor args: jobs resume -p jobs/tool1x-1-b6/2026-12-02__09-55-31 -f CancelledError -f APIConnectionError -f APITimeoutError -f InternalServerError -f RateLimitError -f AuthenticationError -f EnvironmentStartTimeoutError
+12-02 11:13:56    job config jobs/tool1x-1-b6/2026-12-02__09-55-31/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 1, n_attempts None -> OK
+12-02 11:13:56    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 11:13:56    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 11:13:56    tool check: OK
+12-02 13:26:01 orchestrator started (pid 480978), 14 jobs in the plan
+12-02 13:26:01    clock pair: PAIR mono=70447.309 win_before_ms=1796239561679 win_after_ms=1796239561855
+12-02 13:26:01 RERUN jobs/tool1x-1-b6: torch-tensor-parallelism__ANcbtjb (unfinished: no result.json; no readable result.json (killed or crashed before harbor wrote it)) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-1-b6/torch-tensor-parallelism__ANcbtjb-1796239561
+12-02 13:26:01 RERUN jobs/tool1x-1-b6 via run_full.sh resume, concurrency 2: unfinished: torch-tensor-parallelism__ANcbtjb
+12-02 13:26:03 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 13:26:06 docker network prune -f before launch: 4 -> 3 networks
+12-02 13:26:16    harbor pid 481184 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2'
+12-02 13:26:16    harbor args: jobs resume -p jobs/tool1x-1-b6/2026-12-02__09-55-31 -f CancelledError -f APIConnectionError -f APITimeoutError -f InternalServerError -f RateLimitError -f AuthenticationError -f EnvironmentStartTimeoutError
+12-02 13:26:16    job config jobs/tool1x-1-b6/2026-12-02__09-55-31/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-02 13:26:16    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 13:26:16    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 13:26:16    tool check: OK
+12-02 13:46:54 harbor exited for jobs/tool1x-1-b6: done 12, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-02 13:46:54 JOB DONE 6/14 jobs/tool1x-1-b6: 12/12 trials
+12-02 13:46:54    clock pair: PAIR mono=71662.254 win_before_ms=1796240814362 win_after_ms=1796240814558
+12-02 13:46:54 BLOCK DONE 6/14 jobs/tool1x-1-b6
+12-02 13:46:54 clock check (start of block 7 tool1x-1-b7)
+12-02 13:48:59    CLOCK 2026-12-02 13:48:59 CST [start of block 7 tool1x-1-b7] wsl 120.21 s / windows 123.95 s = ratio 0.9698 (+-0.0016); 1800 s limit = 1856 s real, 900 s = 928 s
+12-02 13:48:59 CLOCK LOW: ratio 0.9698 below 0.97 before block 7 tool1x-1-b7; requesting a WSL restart (tool1x key agent); orchestrator exiting
+12-02 13:49:31 orchestrator started (pid 1363), 14 jobs in the plan
+12-02 13:49:32 clock check (start of block 7 tool1x-1-b7)
+12-02 13:51:34    CLOCK 2026-12-02 13:51:34 CST [start of block 7 tool1x-1-b7] wsl 120.21 s / windows 122.35 s = ratio 0.9825 (+-0.0016); 1800 s limit = 1832 s real, 900 s = 916 s
+12-02 13:51:34 == JOB 7/14 jobs/tool1x-1-b7 (t1x1b7, 12 tasks): START
+12-02 13:51:34    clock pair: PAIR mono=141.481 win_before_ms=1796241094294 win_after_ms=1796241094454
+12-02 13:51:36 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+12-02 13:51:39 docker network prune -f before launch: 3 -> 3 networks
+12-02 13:51:49    harbor pid 1763 (session t1xjob); key set: True; env: LLM_BASE_URL='https://llm-gw01.doit.wisc.edu/v1' LLM_MAX_TOKENS='16384' LLM_MODEL='qwen3.8-27b' N_CONCURRENT='2' RUN_CONFIG='configs/run-tool-1x.yaml'
+12-02 13:51:49    harbor args: run -p /home/yuhez/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 2 -o jobs/tool1x-1-b7 (+12 -i task filters: protein-assembly compile-compcert filter-js-from-html model-extraction-relu-logits polyglot-rust-c path-tracing prove-plus-comm count-dataset-tokens git-leak-recovery chess-best-move regex-log custom-memory-heap-crash); -c configs/run-tool-1x.yaml: True; --agent/-a: False
+12-02 13:51:49    job config jobs/tool1x-1-b7/2026-12-02__13-51-40/config.json: import_path agent.tool_agent:ToolCallAgent, agent_timeout_multiplier None, max_timeout_sec None, override_timeout_sec None, n_concurrent_trials 2, n_attempts None -> OK
+12-02 13:51:49    settings in the harbor process environment: 0.6 8192 True 16384 200 180 5 True [] (want 0.6 8192 True 16384 200 180 5 True []) -> OK
+12-02 13:51:49    model in the harbor process environment: LLM_MODEL='qwen3.8-27b', agent resolves to qwen3.8-27b (want qwen3.8-27b) -> OK
+12-02 13:51:49    tool check: OK
+12-02 15:24:22 harbor exited for jobs/tool1x-1-b7: done 12, usual 0, este 0, vto 0, unfinished 0, not started 0, other 0
+12-02 15:24:22 JOB DONE 7/14 jobs/tool1x-1-b7: 12/12 trials
+12-02 15:24:23    clock pair: PAIR mono=5548.904 win_before_ms=1796246663234 win_after_ms=1796246663408
+12-02 15:24:23 BLOCK DONE 7/14 jobs/tool1x-1-b7
+12-02 15:24:23 RUN 1 DONE (jobs tool1x-1-b1..b7 complete); run 2 follows
+12-02 15:24:23 clock check (start of block 8 tool1x-2-b1)
+12-02 15:26:27    CLOCK 2026-12-02 15:26:27 CST [start of block 8 tool1x-2-b1] wsl 120.20 s / windows 124.28 s = ratio 0.9672 (+-0.0016); 1800 s limit = 1861 s real, 900 s = 931 s
+12-02 15:26:27 CLOCK LOW: ratio 0.9672 below 0.97 before block 8 tool1x-2-b1; requesting a WSL restart (tool1x key agent); orchestrator exiting
+12-02 15:26:55 orchestrator started (pid 1307), 14 jobs in the plan
+12-02 15:26:55 clock check (start of block 8 tool1x-2-b1)

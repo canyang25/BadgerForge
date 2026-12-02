@@ -1,0 +1,44 @@
+# start of block 1 tool1x-1-b1 2026-12-01 20:15:29 CST
+PAIR mono=9285.438 win_before_ms=1796177729588 win_after_ms=1796177729760
+# start of block 1 inkling-screen 2026-12-01 20:23:27 CST
+PAIR mono=9762.911 win_before_ms=1796178207739 win_after_ms=1796178207923
+# start of block 1 inkling-screen 2026-12-01 20:26:09 CST
+PAIR mono=9924.504 win_before_ms=1796178369682 win_after_ms=1796178369863
+# resume of block 1 inkling-screen (rerun of failed trials after harbor exited) 2026-12-01 20:28:51 CST
+PAIR mono=10086.377 win_before_ms=1796178531896 win_after_ms=1796178532077
+# end of block 1 inkling-screen 2026-12-01 21:14:30 CST
+PAIR mono=12820.067 win_before_ms=1796181270581 win_after_ms=1796181270770
+# start of block 1 tool1x-1-b1 2026-12-01 21:18:40 CST
+PAIR mono=13069.910 win_before_ms=1796181520935 win_after_ms=1796181521115
+# end of block 1 tool1x-1-b1 2026-12-01 22:57:59 CST
+PAIR mono=19014.724 win_before_ms=1796187479836 win_after_ms=1796187480025
+# start of block 2 tool1x-1-b2 2026-12-01 23:00:00 CST
+PAIR mono=19135.620 win_before_ms=1796187600993 win_after_ms=1796187601176
+# resume of block 2 tool1x-1-b2 (after an outage (orchestrator restarted: pause, WSL restart or crash)) 2026-12-02 02:15:45 CST
+PAIR mono=30839.588 win_before_ms=1796199345821 win_after_ms=1796199346011
+# end of block 2 tool1x-1-b2 2026-12-02 03:46:39 CST
+PAIR mono=36269.158 win_before_ms=1796204799465 win_after_ms=1796204799654
+# start of block 3 tool1x-1-b3 2026-12-02 03:48:40 CST
+PAIR mono=36390.028 win_before_ms=1796204921228 win_after_ms=1796204921405
+# end of block 3 tool1x-1-b3 2026-12-02 05:21:39 CST
+PAIR mono=41941.228 win_before_ms=1796210499947 win_after_ms=1796210500135
+# start of block 4 tool1x-1-b4 2026-12-02 05:23:41 CST
+PAIR mono=42062.106 win_before_ms=1796210621457 win_after_ms=1796210621624
+# end of block 4 tool1x-1-b4 2026-12-02 07:43:21 CST
+PAIR mono=50394.324 win_before_ms=1796219001721 win_after_ms=1796219001897
+# start of block 5 tool1x-1-b5 2026-12-02 07:45:23 CST
+PAIR mono=50515.206 win_before_ms=1796219123358 win_after_ms=1796219123540
+# end of block 5 tool1x-1-b5 2026-12-02 09:53:21 CST
+PAIR mono=58046.343 win_before_ms=1796226801966 win_after_ms=1796226802156
+# start of block 6 tool1x-1-b6 2026-12-02 09:55:25 CST
+PAIR mono=58167.246 win_before_ms=1796226926052 win_after_ms=1796226926229
+# resume of block 6 tool1x-1-b6 (rerun of failed trials after harbor exited) 2026-12-02 11:13:40 CST
+PAIR mono=62739.156 win_before_ms=1796231621472 win_after_ms=1796231621644
+# resume of block 6 tool1x-1-b6 (after an outage (orchestrator restarted: pause, WSL restart or crash)) 2026-12-02 13:26:01 CST
+PAIR mono=70447.309 win_before_ms=1796239561679 win_after_ms=1796239561855
+# end of block 6 tool1x-1-b6 2026-12-02 13:46:54 CST
+PAIR mono=71662.254 win_before_ms=1796240814362 win_after_ms=1796240814558
+# start of block 7 tool1x-1-b7 2026-12-02 13:51:34 CST
+PAIR mono=141.481 win_before_ms=1796241094294 win_after_ms=1796241094454
+# end of block 7 tool1x-1-b7 2026-12-02 15:24:22 CST
+PAIR mono=5548.904 win_before_ms=1796246663234 win_after_ms=1796246663408

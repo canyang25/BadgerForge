@@ -1,0 +1,15 @@
+{
+  "agents": [
+    {
+      "import_path": "agent.tool_agent:ToolCallAgent"
+    }
+  ],
+  "datasets": [
+    {
+      "path": "/home/yuhez/terminal-bench-2-1/tasks",
+      "task_names": [
+        "git-leak-recovery"
+      ]
+    }
+  ]
+}

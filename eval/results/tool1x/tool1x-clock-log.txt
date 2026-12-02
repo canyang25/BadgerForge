@@ -1,0 +1,16 @@
+CLOCK 2026-12-01 20:15:29 CST [start of block 1 tool1x-1-b1] wsl 120.23 s / windows 120.23 s = ratio 0.9999 (+-0.0018); 1800 s limit = 1800 s real, 900 s = 900 s
+CLOCK 2026-12-01 20:19:30 CST [stop: Inkling screen first (Ruoshi 12-01), run 1 block 1 restarts from scratch after it] wsl 120.24 s / windows 120.42 s = ratio 0.9985 (+-0.0019); 1800 s limit = 1803 s real, 900 s = 901 s
+CLOCK 2026-12-01 20:23:27 CST [start of block 1 inkling-screen] wsl 120.22 s / windows 120.45 s = ratio 0.9980 (+-0.0017); 1800 s limit = 1804 s real, 900 s = 902 s
+CLOCK 2026-12-01 20:26:09 CST [start of block 1 inkling-screen] wsl 120.22 s / windows 120.47 s = ratio 0.9979 (+-0.0016); 1800 s limit = 1804 s real, 900 s = 902 s
+CLOCK 2026-12-01 21:16:31 CST [after the last block (block 1)] wsl 120.22 s / windows 120.45 s = ratio 0.9981 (+-0.0017); 1800 s limit = 1803 s real, 900 s = 902 s
+CLOCK 2026-12-01 21:18:40 CST [start of block 1 tool1x-1-b1] wsl 120.23 s / windows 120.47 s = ratio 0.9980 (+-0.0017); 1800 s limit = 1804 s real, 900 s = 902 s
+CLOCK 2026-12-01 23:00:00 CST [start of block 2 tool1x-1-b2] wsl 120.22 s / windows 120.47 s = ratio 0.9979 (+-0.0017); 1800 s limit = 1804 s real, 900 s = 902 s
+CLOCK 2026-12-02 00:42:22 CST [pause: verifier timeout while downloading, PyPI 3.51 MB/s] wsl 120.23 s / windows 120.64 s = ratio 0.9966 (+-0.0017); 1800 s limit = 1806 s real, 900 s = 903 s
+CLOCK 2026-12-02 03:48:40 CST [start of block 3 tool1x-1-b3] wsl 120.22 s / windows 121.11 s = ratio 0.9927 (+-0.0017); 1800 s limit = 1813 s real, 900 s = 907 s
+CLOCK 2026-12-02 05:23:41 CST [start of block 4 tool1x-1-b4] wsl 120.21 s / windows 120.83 s = ratio 0.9949 (+-0.0016); 1800 s limit = 1809 s real, 900 s = 905 s
+CLOCK 2026-12-02 07:45:23 CST [start of block 5 tool1x-1-b5] wsl 120.23 s / windows 120.97 s = ratio 0.9939 (+-0.0017); 1800 s limit = 1811 s real, 900 s = 906 s
+CLOCK 2026-12-02 09:55:25 CST [start of block 6 tool1x-1-b6] wsl 120.23 s / windows 123.38 s = ratio 0.9745 (+-0.0016); 1800 s limit = 1847 s real, 900 s = 924 s
+CLOCK 2026-12-02 11:16:18 CST [pause: verifier timeout while downloading, PyPI 2.06 MB/s] wsl 120.24 s / windows 123.63 s = ratio 0.9726 (+-0.0018); 1800 s limit = 1851 s real, 900 s = 925 s
+CLOCK 2026-12-02 13:48:59 CST [start of block 7 tool1x-1-b7] wsl 120.21 s / windows 123.95 s = ratio 0.9698 (+-0.0016); 1800 s limit = 1856 s real, 900 s = 928 s
+CLOCK 2026-12-02 13:51:34 CST [start of block 7 tool1x-1-b7] wsl 120.21 s / windows 122.35 s = ratio 0.9825 (+-0.0016); 1800 s limit = 1832 s real, 900 s = 916 s
+CLOCK 2026-12-02 15:26:27 CST [start of block 8 tool1x-2-b1] wsl 120.20 s / windows 124.28 s = ratio 0.9672 (+-0.0016); 1800 s limit = 1861 s real, 900 s = 931 s
