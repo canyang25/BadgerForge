@@ -63,7 +63,7 @@ Next we compared three variants: three rounds on the 33 tasks that pass only som
 
 **Phase 3: the harness (November 30–December 2).** Badger Agents had published 56, 56 and 57 on Terminal-Bench 2.0 with a mini-swe-agent-style tool loop on the same model. We wrote our own version (none of their code), kept our reply cap and recovery, and raised the step limit from 150 to 200. A 10-task pilot at capped double time passed 9. A full run at double time, capped at 54 minutes, passed 61; the cap gave the 15 tasks with limits of an hour or more less than their own limit. On November 30 the organizers ruled out time multipliers, so both double-time runs are comparisons only. At default limits the tool agent passed 58, the run we submit.
 
-We also screened `inkling-2-mini` with the same agent on 12 tasks: 3 passed, against 8 for Qwen and 7 and 6 for the text agent. Its context window is 28,672 tokens, and 7 of the 12 trials hit a context-length error. That fills one more cell of a model × harness grid; we did not run Inkling with the text agent.
+We also screened `inkling-2-mini` with the same agent on 12 tasks. At the gateway's first context limit of 28,672 tokens it passed 3, and 7 trials ended on context-length errors. After the limit rose to 400,000 it passed 4 with no such errors, against 8 and 10 for Qwen in its two runs; five trials stopped after repeated cut-off replies. We did not run Inkling with the text agent.
 
 ## 4. Results
 
