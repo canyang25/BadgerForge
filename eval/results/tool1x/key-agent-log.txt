@@ -271,3 +271,57 @@
 2026-12-02 15:26:53 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
 2026-12-02 15:26:57 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Wed Dec  2 15:26:48 2026) | t1xorch: 1 windows (created Wed Dec  2 15:26:55 2026)
 2026-12-02 15:26:57 RESTART 2 done: wsl --shutdown at 15:26:28, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-02 17:11:23 RESTART 3 requested: clock 0.9646 before block 9 tool1x-2-b2
+2026-12-02 17:11:36 RESTART 3: wsl --shutdown at 17:11:24
+2026-12-02 17:11:43 docker 29.8.2
+2026-12-02 17:11:43 keyhold: keyhold started
+2026-12-02 17:11:43 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-02 17:11:47 gateway health: http 200
+2026-12-02 17:11:49 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+2026-12-02 17:11:53 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Wed Dec  2 17:11:44 2026) | t1xorch: 1 windows (created Wed Dec  2 17:11:52 2026)
+2026-12-02 17:11:53 RESTART 3 done: wsl --shutdown at 17:11:24, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-02 20:08:09 RESTART 4 requested: clock 0.9615 before block 10 tool1x-2-b3
+2026-12-02 20:08:22 RESTART 4: wsl --shutdown at 20:08:10
+2026-12-02 20:08:30 docker 29.8.2
+2026-12-02 20:08:30 keyhold: keyhold started
+2026-12-02 20:08:30 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-02 20:08:33 gateway health: http 200
+2026-12-02 20:08:35 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+2026-12-02 20:08:39 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Wed Dec  2 20:08:30 2026) | t1xorch: 1 windows (created Wed Dec  2 20:08:38 2026)
+2026-12-02 20:08:39 RESTART 4 done: wsl --shutdown at 20:08:10, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-03 10:26:12 RESTART 5 requested: clock 0.9466 before block 11 tool1x-2-b4
+2026-12-03 10:26:24 RESTART 5: wsl --shutdown at 10:26:12
+2026-12-03 10:26:32 docker 29.8.2
+2026-12-03 10:26:33 keyhold: keyhold started
+2026-12-03 10:26:33 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-03 10:26:36 gateway health: http 200
+2026-12-03 10:26:38 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+2026-12-03 10:26:42 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Thu Dec  3 10:26:33 2026) | t1xorch: 1 windows (created Thu Dec  3 10:26:41 2026)
+2026-12-03 10:26:42 RESTART 5 done: wsl --shutdown at 10:26:12, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-03 13:11:27 RESTART 6 requested: clock 0.9433 before block 12 tool1x-2-b5
+2026-12-03 13:11:40 RESTART 6: wsl --shutdown at 13:11:27
+2026-12-03 13:11:47 docker 29.8.2
+2026-12-03 13:11:48 keyhold: keyhold started
+2026-12-03 13:11:48 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-03 13:11:52 gateway health: http 200
+2026-12-03 13:11:54 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+2026-12-03 13:11:57 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Thu Dec  3 13:11:49 2026) | t1xorch: 1 windows (created Thu Dec  3 13:11:56 2026)
+2026-12-03 13:11:57 RESTART 6 done: wsl --shutdown at 13:11:27, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-03 15:32:29 RESTART 7 requested: clock 0.9408 before block 13 tool1x-2-b6
+2026-12-03 15:32:43 RESTART 7: wsl --shutdown at 15:32:30
+2026-12-03 15:32:51 docker 29.8.2
+2026-12-03 15:32:51 keyhold: keyhold started
+2026-12-03 15:32:51 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-03 15:32:55 gateway health: http 200
+2026-12-03 15:32:57 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+2026-12-03 15:33:00 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Thu Dec  3 15:32:52 2026) | t1xorch: 1 windows (created Thu Dec  3 15:32:59 2026)
+2026-12-03 15:33:00 RESTART 7 done: wsl --shutdown at 15:32:30, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+2026-12-03 16:44:21 RESTART 8 requested: clock 0.9406 before block 14 tool1x-2-b7
+2026-12-03 16:44:34 RESTART 8: wsl --shutdown at 16:44:21
+2026-12-03 16:44:42 docker 29.8.2
+2026-12-03 16:44:42 keyhold: keyhold started
+2026-12-03 16:44:42 keyhold: keyhold key length 25; tmux global env names among AGENT_/LLM_REASONING_EFFORT/ENV_FILE: []
+2026-12-03 16:44:45 gateway health: http 200
+2026-12-03 16:44:47 gate: ruoshi/feat-tool-agent f11ff25 clean; model qwen3.8-27b (env file .env.op.local); tool settings OK (clean env and .env.op.local); run-tool-1x.yaml ToolCallAgent, no multiplier, no cap  OK
+2026-12-03 16:44:51 tool1x-start.sh: plan: jobs/tool1x-plan.txt (model qwen3.8-27b, job script tool1x-job.sh, env file .env.op.local) | keyhold: 1 windows (created Thu Dec  3 16:44:43 2026) | t1xorch: 1 windows (created Thu Dec  3 16:44:50 2026)
+2026-12-03 16:44:51 RESTART 8 done: wsl --shutdown at 16:44:21, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)

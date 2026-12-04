@@ -14,3 +14,18 @@ CLOCK 2026-12-02 11:16:18 CST [pause: verifier timeout while downloading, PyPI 2
 CLOCK 2026-12-02 13:48:59 CST [start of block 7 tool1x-1-b7] wsl 120.21 s / windows 123.95 s = ratio 0.9698 (+-0.0016); 1800 s limit = 1856 s real, 900 s = 928 s
 CLOCK 2026-12-02 13:51:34 CST [start of block 7 tool1x-1-b7] wsl 120.21 s / windows 122.35 s = ratio 0.9825 (+-0.0016); 1800 s limit = 1832 s real, 900 s = 916 s
 CLOCK 2026-12-02 15:26:27 CST [start of block 8 tool1x-2-b1] wsl 120.20 s / windows 124.28 s = ratio 0.9672 (+-0.0016); 1800 s limit = 1861 s real, 900 s = 931 s
+CLOCK 2026-12-02 15:28:58 CST [start of block 8 tool1x-2-b1] wsl 120.22 s / windows 122.90 s = ratio 0.9782 (+-0.0017); 1800 s limit = 1840 s real, 900 s = 920 s
+CLOCK 2026-12-02 17:11:17 CST [start of block 9 tool1x-2-b2] wsl 120.21 s / windows 124.62 s = ratio 0.9646 (+-0.0016); 1800 s limit = 1866 s real, 900 s = 933 s
+CLOCK 2026-12-02 17:13:54 CST [start of block 9 tool1x-2-b2] wsl 120.19 s / windows 122.61 s = ratio 0.9803 (+-0.0016); 1800 s limit = 1836 s real, 900 s = 918 s
+CLOCK 2026-12-02 20:08:02 CST [start of block 10 tool1x-2-b3] wsl 120.19 s / windows 125.00 s = ratio 0.9615 (+-0.0015); 1800 s limit = 1872 s real, 900 s = 936 s
+CLOCK 2026-12-02 20:10:41 CST [start of block 10 tool1x-2-b3] wsl 120.21 s / windows 122.77 s = ratio 0.9792 (+-0.0016); 1800 s limit = 1838 s real, 900 s = 919 s
+CLOCK 2026-12-02 22:15:16 CST [pause: network rule: verifier timeout while downloading (torch-pipeline-parallelism__D9, PyPI 2.39 MB/s] wsl 120.25 s / windows 125.58 s = ratio 0.9575 (+-0.0018); 1800 s limit = 1880 s real, 900 s = 940 s
+CLOCK 2026-12-03 10:26:07 CST [start of block 11 tool1x-2-b4] wsl 120.23 s / windows 127.01 s = ratio 0.9466 (+-0.0017); 1800 s limit = 1901 s real, 900 s = 951 s
+CLOCK 2026-12-03 10:28:45 CST [start of block 11 tool1x-2-b4] wsl 120.21 s / windows 123.94 s = ratio 0.9699 (+-0.0015); 1800 s limit = 1856 s real, 900 s = 928 s
+CLOCK 2026-12-03 13:11:24 CST [start of block 12 tool1x-2-b5] wsl 120.19 s / windows 127.42 s = ratio 0.9433 (+-0.0014); 1800 s limit = 1908 s real, 900 s = 954 s
+CLOCK 2026-12-03 13:14:00 CST [start of block 12 tool1x-2-b5] wsl 120.22 s / windows 124.23 s = ratio 0.9677 (+-0.0017); 1800 s limit = 1860 s real, 900 s = 930 s
+CLOCK 2026-12-03 15:32:25 CST [start of block 13 tool1x-2-b6] wsl 120.29 s / windows 127.85 s = ratio 0.9408 (+-0.0014); 1800 s limit = 1913 s real, 900 s = 957 s
+CLOCK 2026-12-03 15:35:04 CST [start of block 13 tool1x-2-b6] wsl 120.20 s / windows 124.35 s = ratio 0.9667 (+-0.0016); 1800 s limit = 1862 s real, 900 s = 931 s
+CLOCK 2026-12-03 16:44:14 CST [start of block 14 tool1x-2-b7] wsl 120.20 s / windows 127.78 s = ratio 0.9406 (+-0.0014); 1800 s limit = 1914 s real, 900 s = 957 s
+CLOCK 2026-12-03 16:46:54 CST [start of block 14 tool1x-2-b7] wsl 120.21 s / windows 124.28 s = ratio 0.9673 (+-0.0016); 1800 s limit = 1861 s real, 900 s = 930 s
+CLOCK 2026-12-03 18:11:31 CST [after the last block (block 14)] wsl 120.19 s / windows 127.37 s = ratio 0.9437 (+-0.0015); 1800 s limit = 1907 s real, 900 s = 954 s

@@ -1,0 +1,42 @@
+== tool agent 1x run 2 (ToolCallAgent, f11ff25, configs/run-tool-1x.yaml)
+  block 8 tool1x-2-b1: start 12-02 15:28:58 (clock 0.9782), done 12-02 17:09:11 (clock 0.9646; pair ratio 0.96842 +- 0.00003 (mono 5823.646 s / Windows 6013.551 s) from start to end; resume pairs 0); trials 13, passes 10
+  block 9 tool1x-2-b2: start 12-02 17:13:54 (clock 0.9803), done 12-02 20:05:56 (clock 0.9615; pair ratio 0.96426 +- 0.00002 (mono 9953.449 s / Windows 10322.369 s) from start to end; resume pairs 0); trials 13, passes 7
+  block 10 tool1x-2-b3: start 12-02 20:10:41 (clock 0.9792), done 12-03 10:23:59 (clock 0.9466; pair ratio 0.94692 +- 0.00012 (mono 1467.993 s / Windows 1550.286 s) from the last resume after an outage to the end; start->end 0.95278 +- 0.00000 (mono 48781.415 s / Windows 51199.262 s); resume pairs 2); trials 13, passes 8; reruns: 12-02 22:09:10  torch-pipeline-parallelism__D9xxssn (verifier timeout; AgentTimeoutError: Agent execution timed out after 900. | 12-02 22:09:10  verifier timeout (moved out): torch-pipeline-parallelism__D9xxssn | 12-03 09:58:10  torch-pipeline-parallelism__jQCfMEn (unfinished: no result.json; no readable result.json (killed or crashed be | 12-03 09:58:10  unfinished: torch-pipeline-parallelism__jQCfMEn
+  block 11 tool1x-2-b4: start 12-03 10:28:45 (clock 0.9699), done 12-03 13:09:16 (clock 0.9433; pair ratio 0.94788 +- 0.00002 (mono 9130.514 s / Windows 9632.522 s) from start to end; resume pairs 0); trials 13, passes 8
+  block 12 tool1x-2-b5: start 12-03 13:14:00 (clock 0.9677), done 12-03 15:30:17 (clock 0.9408; pair ratio 0.94685 +- 0.00002 (mono 7742.301 s / Windows 8176.878 s) from start to end; resume pairs 0); trials 13, passes 11
+  block 13 tool1x-2-b6: start 12-03 15:35:04 (clock 0.9667), done 12-03 16:42:05 (clock 0.9406; pair ratio 0.94711 +- 0.00004 (mono 3809.469 s / Windows 4022.198 s) from start to end; resume pairs 0); trials 12, passes 8
+  block 14 tool1x-2-b7: start 12-03 16:46:54 (clock 0.9673), done 12-03 18:09:24 (clock 0.9437; pair ratio 0.94709 +- 0.00003 (mono 4688.114 s / Windows 4950.020 s) from start to end; resume pairs 0); trials 12, passes 9
+  total: 61/89 passes
+  outcomes: {'pass': 61, 'timeout': 20, 'wrong_answer': 8}
+  stop_reason: {'(none)': 89}
+  tokens (record trials with result.json): input 196157693 output 5750796 total 201908489
+  max agent wall seconds 4632.7 (each task's own limit, no 60-min cap: the organizer removed it; longest own limits 120 min sam-cell-seg, 200 min build-pov-ray)
+  mean agent seconds 935.7 over 89 trials; overruns 152; thinking_off_calls 31; max_turns stops 0
+  agent wall seconds above the task's own limit (only through the WSL clock running slow): 28 trials, 7 of them passed: dna-assembly 1852s>1800s; extract-moves-from-video 1854s>1800s; qemu-startup 931s>900s; cobol-modernization 924s>900s pass; feal-linear-cryptanalysis 1859s>1800s; make-doom-for-mips 932s>900s; pytorch-model-recovery 934s>900s pass; regex-chess 3744s>3600s; winning-avg-corewars 3747s>3600s; write-compressor 937s>900s; cancel-async-tasks 923s>900s pass; circuit-fibsqrt 3725s>3600s pass; make-mips-interpreter 1873s>1800s; torch-pipeline-parallelism 950s>900s; tune-mjcf 938s>900s; caffe-cifar-10 3777s>3600s; path-tracing-reverse 1901s>1800s; raman-fitting 929s>900s; schemelike-metacircular-eval 2541s>2400s; gcode-to-text 945s>900s; headless-terminal 946s>900s pass; query-optimize 916s>900s pass; train-fasttext 3813s>3600s; adaptive-rejection-sampler 943s>900s; gpt2-codegolf 949s>900s; qemu-alpine-ssh 953s>900s; chess-best-move 944s>900s; path-tracing 1905s>1800s pass
+  AgentTimeoutError but reward 1 (counted as pass): 6: cobol-modernization__3pnxvm8 pytorch-model-recovery__9GkSwyH cancel-async-tasks__JgeBDtX circuit-fibsqrt__xM8huC7 headless-terminal__L9SbsQj path-tracing__pPF9BAK
+  AgentTimeoutError limit check (message vs the task's own limit): 26 match, 0 differ
+  stop_reason request_rejected: 0
+  per-task passes written to jobs/tool1x-2-pertask.json (89 tasks)
+  reruns (jobs/tool1x-reruns.log; failures outside the agent, a copy of each first attempt kept):
+    12-02 22:09:10 RERUN jobs/tool1x-2-b3: torch-pipeline-parallelism__D9xxssn (verifier timeout; AgentTimeoutError: Agent execution timed out after 900.0 seconds) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-2-b3/torch-pipeline-parallelism__D9xxssn-1796270950  [verifier timed out before its tests ran (download): result missing, not a fail; rerun kept (Ruoshi 12-03), as run 1's verifier download timeouts]
+    12-03 09:58:10 RERUN jobs/tool1x-2-b3: torch-pipeline-parallelism__jQCfMEn (unfinished: no result.json; no readable result.json (killed or crashed before harbor wrote it)) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-2-b3/torch-pipeline-parallelism__jQCfMEn-1796313490
+  pauses, WSL restarts and supervisor fixes (12-02 15:24:22 to 12-03 18:09:24; jobs/tool1x-pauses.log, jobs/tool1x-restarts.log):
+    12-02 15:26:28 [restarts.log] RESTART 2 requested: clock 0.9672 before block 8 tool1x-2-b1
+    12-02 15:26:57 [restarts.log] RESTART 2 done: wsl --shutdown at 15:26:28, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-02 17:11:23 [restarts.log] RESTART 3 requested: clock 0.9646 before block 9 tool1x-2-b2
+    12-02 17:11:53 [restarts.log] RESTART 3 done: wsl --shutdown at 17:11:24, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-02 20:08:09 [restarts.log] RESTART 4 requested: clock 0.9615 before block 10 tool1x-2-b3
+    12-02 20:08:39 [restarts.log] RESTART 4 done: wsl --shutdown at 20:08:10, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-02 22:11:43 [pauses.log  ] supervisor restarted by Claude to apply a fix: verifier timeouts after an AgentTimeoutError (trial.log) and copies in jobs/extra/tool1x-failed/<job>/ now count; pause requested for torch-pipeline-parallelism__D9xxssn
+    12-02 22:13:01 [pauses.log  ] PAUSE (requested by Claude, file jobs/tool1x-sup-pause): network rule: verifier timeout while downloading (torch-pipeline-parallelism__D9xxssn, jobs/tool1x-2-b3, verifier 21:38:52-21:54:31 cut off during Downloading nvidia-cusparse-cu12); the old check missed it (AgentTimeoutError recorded first, co
+    12-02 22:15:18 [pauses.log  ] PAUSE done: job jobs/tool1x-2-b3;; in flight (rerun on resume): torch-pipeline-parallelism__jQCfMEn (dir created 2026-12-02 22:09:22); clock ratio 0.9575 (jobs/tool1x-clock.log); details jobs/tool1x-stop.log
+    12-03 09:58:11 [pauses.log  ] RESUMED: orchestrator started; PyPI speeds of the last 3 checks 5.13 MB/s, 6.35 MB/s, 6.45 MB/s (jobs/tool1x-net.log)
+    12-03 10:26:12 [restarts.log] RESTART 5 requested: clock 0.9466 before block 11 tool1x-2-b4
+    12-03 10:26:42 [restarts.log] RESTART 5 done: wsl --shutdown at 10:26:12, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-03 13:11:27 [restarts.log] RESTART 6 requested: clock 0.9433 before block 12 tool1x-2-b5
+    12-03 13:11:57 [restarts.log] RESTART 6 done: wsl --shutdown at 13:11:27, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-03 15:32:29 [restarts.log] RESTART 7 requested: clock 0.9408 before block 13 tool1x-2-b6
+    12-03 15:33:00 [restarts.log] RESTART 7 done: wsl --shutdown at 15:32:30, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-03 16:44:21 [restarts.log] RESTART 8 requested: clock 0.9406 before block 14 tool1x-2-b7
+    12-03 16:44:51 [restarts.log] RESTART 8 done: wsl --shutdown at 16:44:21, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    pause 12-02 22:13:01 to 12-03 09:58:11 (705 min); 130 paused checks, 1.5-6.52 MB/s

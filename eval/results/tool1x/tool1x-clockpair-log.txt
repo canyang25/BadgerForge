@@ -42,3 +42,35 @@ PAIR mono=71662.254 win_before_ms=1796240814362 win_after_ms=1796240814558
 PAIR mono=141.481 win_before_ms=1796241094294 win_after_ms=1796241094454
 # end of block 7 tool1x-1-b7 2026-12-02 15:24:22 CST
 PAIR mono=5548.904 win_before_ms=1796246663234 win_after_ms=1796246663408
+# start of block 8 tool1x-2-b1 2026-12-02 15:28:58 CST
+PAIR mono=143.644 win_before_ms=1796246938748 win_after_ms=1796246938907
+# end of block 8 tool1x-2-b1 2026-12-02 17:09:11 CST
+PAIR mono=5967.290 win_before_ms=1796252952293 win_after_ms=1796252952465
+# start of block 9 tool1x-2-b2 2026-12-02 17:13:54 CST
+PAIR mono=140.149 win_before_ms=1796253234716 win_after_ms=1796253234881
+# end of block 9 tool1x-2-b2 2026-12-02 20:05:56 CST
+PAIR mono=10093.598 win_before_ms=1796263557080 win_after_ms=1796263557254
+# start of block 10 tool1x-2-b3 2026-12-02 20:10:41 CST
+PAIR mono=145.386 win_before_ms=1796263841030 win_after_ms=1796263841227
+# resume of block 10 tool1x-2-b3 (rerun of failed trials after harbor exited) 2026-12-02 22:09:10 CST
+PAIR mono=6990.508 win_before_ms=1796270951041 win_after_ms=1796270951200
+# resume of block 10 tool1x-2-b3 (after an outage (orchestrator restarted: pause, WSL restart or crash)) 2026-12-03 09:58:10 CST
+PAIR mono=47458.808 win_before_ms=1796313490014 win_after_ms=1796313490196
+# end of block 10 tool1x-2-b3 2026-12-03 10:23:59 CST
+PAIR mono=48926.801 win_before_ms=1796315040293 win_after_ms=1796315040489
+# start of block 11 tool1x-2-b4 2026-12-03 10:28:45 CST
+PAIR mono=140.057 win_before_ms=1796315324988 win_after_ms=1796315325162
+# end of block 11 tool1x-2-b4 2026-12-03 13:09:16 CST
+PAIR mono=9270.571 win_before_ms=1796324957513 win_after_ms=1796324957682
+# start of block 12 tool1x-2-b5 2026-12-03 13:14:00 CST
+PAIR mono=144.920 win_before_ms=1796325240859 win_after_ms=1796325241031
+# end of block 12 tool1x-2-b5 2026-12-03 15:30:17 CST
+PAIR mono=7887.221 win_before_ms=1796333417733 win_after_ms=1796333417913
+# start of block 13 tool1x-2-b6 2026-12-03 15:35:04 CST
+PAIR mono=140.592 win_before_ms=1796333703921 win_after_ms=1796333704088
+# end of block 13 tool1x-2-b6 2026-12-03 16:42:05 CST
+PAIR mono=3950.061 win_before_ms=1796337726115 win_after_ms=1796337726290
+# start of block 14 tool1x-2-b7 2026-12-03 16:46:54 CST
+PAIR mono=139.759 win_before_ms=1796338014617 win_after_ms=1796338014780
+# end of block 14 tool1x-2-b7 2026-12-03 18:09:24 CST
+PAIR mono=4827.873 win_before_ms=1796342964630 win_after_ms=1796342964808
