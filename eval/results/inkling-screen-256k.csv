@@ -1,0 +1,13 @@
+task,trial_id,reward,outcome,turns,input_tokens,output_tokens,seconds,exception,stop_reason,effort_switch_turn,overruns,thinking_off_calls,note,commands,format_errors,thinking_dropped,calls_without_usage,request_error
+build-cython-ext,build-cython-ext__DPrzs8d,1.0,pass,105,4767785,46250,555.3,,,,2,0,,103,2,False,0,
+cancel-async-tasks,cancel-async-tasks__XJm9iiG,0.0,timeout,24,625882,108325,944.0,AgentTimeoutError,,,6,3,,18,6,False,0,
+chess-best-move,chess-best-move__bvNgJXw,1.0,pass,44,2552931,69539,364.8,,,,0,0,,44,0,False,0,
+cobol-modernization,cobol-modernization__sJ6Pyh3,0.0,gave_up,47,1247262,133559,408.1,,no_action,,8,4,,40,8,False,0,
+db-wal-recovery,db-wal-recovery__yNMrvyd,0.0,gave_up,26,387877,147596,429.7,,no_action,,9,6,,17,9,False,0,
+extract-elf,extract-elf__GU4jr6N,0.0,wrong_answer,33,847756,94410,292.7,,,,5,2,,28,5,False,0,
+feal-differential-cryptanalysis,feal-differential-cryptanalysis__jWSyktw,0.0,gave_up,10,88643,90779,253.5,,no_action,,7,3,,3,7,False,0,
+filter-js-from-html,filter-js-from-html__CHEvu6u,0.0,wrong_answer,200,20155677,202133,668.9,,max_turns,,7,1,,193,7,False,0,
+mcmc-sampling-stan,mcmc-sampling-stan__c9BvenT,1.0,pass,35,477752,17210,1001.4,,,,0,0,,38,0,False,0,
+model-extraction-relu-logits,model-extraction-relu-logits__TJtaG89,1.0,pass,31,779843,151718,361.1,,no_action,,10,4,,21,10,False,0,
+polyglot-c-py,polyglot-c-py__KVPn7hR,0.0,gave_up,9,38425,74203,168.5,,no_action,,5,3,,4,5,False,0,
+query-optimize,query-optimize__xXQGCqZ,0.0,wrong_answer,16,146945,9604,183.7,,,,0,0,,16,0,False,0,
