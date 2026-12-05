@@ -2,7 +2,7 @@
 
 **Subtitle:** Through two months of fixes our text-parsing ReAct agent stayed between 44 and 55 of 89; a tool-calling loop that hands Qwen3.8-27B its own earlier thinking scored 58, 61 and 57 in three default-limit runs, and we submit the median.
 
-<!-- DRAFT 2026-12-02, fact-checked by Codex. TODO markers: tag, team lines.
+<!-- DRAFT 2026-12-02, fact-checked by Codex. TODO markers: team lines.
 Failure examples from jobs/tool1x-1-failure-notes.md; run 2 added 12/3, run 3 12/5 (card = median of three, rule fixed before run 3). Word limit 2,500 (title, subtitle and report).
 Figures: python3 scripts/make_figures.py -->
 
@@ -10,7 +10,7 @@ Figures: python3 scripts/make_figures.py -->
 
 | Field | Value |
 |---|---|
-| code_url | https://github.com/canyang25/BadgerForge/tree/v1.0-submission *(TODO: create the tag; the code is commit `f11ff25`)* |
+| code_url | https://github.com/canyang25/BadgerForge/tree/v1.0-submission (commit `f11ff25`) |
 | scaffold | Tool-calling ReAct loop (one `bash` tool, mini-swe-agent-style prompt); the model's thinking sent back every turn; 8k reply cap with overrun recovery |
 | model | `Qwen/Qwen3.8-27B-FP8` (served as `qwen3.8-27b` by UW–Madison's BadgerBrain gateway) |
 | quantization | FP8 |
