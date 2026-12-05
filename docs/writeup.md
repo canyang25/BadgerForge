@@ -14,7 +14,7 @@ Figures: python3 scripts/make_figures.py -->
 | scaffold | Tool-calling ReAct loop (one `bash` tool, mini-swe-agent-style prompt); the model's thinking sent back every turn; 8k reply cap with overrun recovery |
 | model | `Qwen/Qwen3.8-27B-FP8` (served as `qwen3.8-27b` by UW–Madison's BadgerBrain gateway) |
 | quantization | FP8 |
-| reported_vram | 37.2 GB (`starter/scripts/estimate_vram.py`) |
+| reported_vram | 37.2 GB (the MLM26 starter's `estimate_vram.py`) |
 | tb_score | 0.65169 |
 | total_tokens | 162197287 |
 | leaderboard_score | 0.65150 |
@@ -37,7 +37,7 @@ Harbor calls `ToolCallAgent.run()` (`agent/tool_agent.py`). Like our earlier age
 4. **Memory.** Each reply's thinking (`reasoning_content`) stays on the assistant message and is sent back, so the model sees its earlier reasoning for the whole task, not just its final words. There is no compaction; Qwen's 262k window holds the history. If a later request is rejected, the stored thinking is dropped and the request retried once; a second rejection ends the task.
 5. **Overrun recovery.** A reply cut off before a usable tool call is replaced by a short message asking for one concise call, with the cut-off thinking attached as notes (its first 1,500 and last 4,500 characters). After two cut-off replies in a row, requests go out with thinking off until one is not cut off.
 6. **Errors.** Any other reply without a usable tool call gets a message restating the rule; five in a row end the task. Gateway errors are retried.
-7. **Done.** A command whose output starts with the finish marker ends the task, as do 200 steps or Harbor's time limit. The verifier then grades whatever the container holds.
+7. **Done.** A command that succeeds with the finish marker as its first output line ends the task, as do 200 steps or Harbor's time limit. The verifier then grades whatever the container holds.
 
 We ran Harbor 0.24.0 in WSL2 on a Windows laptop, two tasks at a time (reruns one at a time), against the shared gateway.
 
