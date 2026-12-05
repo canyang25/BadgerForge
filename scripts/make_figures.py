@@ -4,7 +4,7 @@
 
 Writes docs/figures/runs.png, outcomes.png and tokens.png. Every full run is
 89 Terminal-Bench 2.1 tasks, one attempt each. A run whose CSV is missing
-(for example the second 1x tool-agent run before it finishes) is left out.
+(for example a run that has not finished) is left out.
 """
 
 import csv
@@ -54,8 +54,9 @@ RUNS = [
     ("tool-1", "12/01", "tool", 2),
     ("tool1x-1", "12/02", "tool", 1),
     ("tool1x-2", "12/03", "tool", 1),
+    ("tool1x-3", "12/05", "tool", 1),
 ]
-SUBMITTED = "tool1x-1"
+SUBMITTED = "tool1x-1"  # the median of the three 1x tool-agent runs (58, 61, 57)
 OUTCOMES = [  # (CSV value, legend name, color): the same fixed order everywhere
     ("pass", "Passed", "#2a78d6"),
     ("wrong_answer", "Wrong answer", "#eb6834"),
@@ -141,6 +142,7 @@ def fig_outcomes(data: dict) -> None:
         ("cmp-final-2", "Thinking cap, 1x, run 2"),
         ("tool1x-1", "Tool agent, 1x, run 1 (submitted)"),
         ("tool1x-2", "Tool agent, 1x, run 2"),
+        ("tool1x-3", "Tool agent, 1x, run 3"),
         ("tool-1", "Tool agent, capped 2x (not valid)"),
     ]
     rows = [(n, label) for n, label in rows if n in data]
