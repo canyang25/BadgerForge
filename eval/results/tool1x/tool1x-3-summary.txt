@@ -1,0 +1,49 @@
+== tool agent 1x run 3 (ToolCallAgent, f11ff25, configs/run-tool-1x.yaml)
+  block 15 tool1x-3-b1: start 12-03 20:57:05 (clock 0.9636), done 12-04 13:26:37 (clock 0.9554; pair ratio 0.95804 +- 0.00003 (mono 7057.683 s / Windows 7366.770 s) from the last resume after an outage to the end; start->end 0.17976 +- 0.00000 (mono 10672.923 s / Windows 59373.036 s); resume pairs 1); trials 13, passes 10; reruns: 12-04 11:23:51  mteb-leaderboard__pSU295h (unfinished: no result.json; no readable result.json (killed or crashed before harbo | 12-04 11:23:51  nginx-request-logging__Vuj2Xos (unfinished: no result.json; no readable result.json (killed or crashed before  | 12-04 11:23:51  extract-moves-from-video__sNGAq8y (verifier timeout; AgentTimeoutError: Agent execution timed out after 1800.0 | 12-04 11:23:51  unfinished: mteb-leaderboard__pSU295h nginx-request-logging__Vuj2Xos; not started: rstan-to-pystan reshard-c4-
+    note: block 15's start->end pair ratio (0.17976) spans a Windows restart, which reset WSL's monotonic clock (12-04 03:29, Windows 11 26H2 update, during the network pause); the block's ratio is the one from the resume pair
+  block 16 tool1x-3-b2: start 12-04 13:31:20 (clock 0.9774), done 12-04 16:37:03 (clock 0.9512; pair ratio 0.95626 +- 0.00001 (mono 10656.664 s / Windows 11144.120 s) from start to end; resume pairs 0); trials 13, passes 8
+  block 17 tool1x-3-b3: start 12-04 16:41:45 (clock 0.9722), done 12-04 18:20:09 (clock 0.9499; pair ratio 0.95493 +- 0.00003 (mono 5637.552 s / Windows 5903.653 s) from start to end; resume pairs 0); trials 13, passes 8
+  block 18 tool1x-3-b4: start 12-04 18:24:43 (clock 0.9723), done 12-04 20:58:18 (clock 0.9461; pair ratio 0.95143 +- 0.00002 (mono 8768.756 s / Windows 9216.424 s) from start to end; resume pairs 0); trials 13, passes 6
+  block 19 tool1x-3-b5: start 12-04 21:03:04 (clock 0.9756), done 12-04 23:21:20 (clock 0.9428; pair ratio 0.94896 +- 0.00002 (mono 7874.538 s / Windows 8298.067 s) from start to end; resume pairs 0); trials 13, passes 10
+  block 20 tool1x-3-b6: start 12-04 23:26:04 (clock 0.9637), done 12-05 00:42:39 (clock 0.9434; pair ratio 0.94966 +- 0.00004 (mono 4364.987 s / Windows 4596.361 s) from start to end; resume pairs 0); trials 12, passes 6
+  block 21 tool1x-3-b7: start 12-05 00:47:22 (clock 0.9650), done 12-05 01:54:37 (clock 0.9412; pair ratio 0.94701 +- 0.00004 (mono 3821.908 s / Windows 4035.749 s) from start to end; resume pairs 0); trials 12, passes 9
+  total: 57/89 passes
+  outcomes: {'pass': 57, 'timeout': 18, 'wrong_answer': 14}
+  stop_reason: {'(none)': 89}
+  tokens (record trials with result.json): input 194391137 output 5954345 total 200345482
+  max agent wall seconds 3811.6 (each task's own limit, no 60-min cap: the organizer removed it; longest own limits 120 min sam-cell-seg, 200 min build-pov-ray)
+  mean agent seconds 935.6 over 89 trials; overruns 170; thinking_off_calls 33; max_turns stops 0
+  agent wall seconds above the task's own limit (only through the WSL clock running slow): 21 trials, 3 of them passed: extract-moves-from-video 1874s>1800s; cobol-modernization 929s>900s; install-windows-3.11 3763s>3600s; make-doom-for-mips 941s>900s; regex-chess 3777s>3600s pass; winning-avg-corewars 3780s>3600s; write-compressor 946s>900s; make-mips-interpreter 1888s>1800s; torch-pipeline-parallelism 945s>900s; tune-mjcf 946s>900s; caffe-cifar-10 3763s>3600s; db-wal-recovery 941s>900s; path-tracing-reverse 1897s>1800s; gcode-to-text 941s>900s; headless-terminal 944s>900s pass; mcmc-sampling-stan 1898s>1800s; train-fasttext 3812s>3600s; adaptive-rejection-sampler 940s>900s pass; break-filter-js-from-html 1255s>1200s; gpt2-codegolf 948s>900s; qemu-alpine-ssh 951s>900s
+  AgentTimeoutError but reward 1 (counted as pass): 3: regex-chess__4JXXTfF headless-terminal__Pa4NHCu adaptive-rejection-sampler__9GoiyhB
+  AgentTimeoutError limit check (message vs the task's own limit): 21 match, 0 differ
+  stop_reason request_rejected: 0
+  per-task passes written to jobs/tool1x-3-pertask.json (89 tasks)
+  reruns (jobs/tool1x-reruns.log; failures outside the agent, a copy of each first attempt kept):
+    12-04 11:23:51 RERUN jobs/tool1x-3-b1: mteb-leaderboard__pSU295h (unfinished: no result.json; no readable result.json (killed or crashed before harbor wrote it)) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-3-b1/mteb-leaderboard__pSU295h-1796405031
+    12-04 11:23:51 RERUN jobs/tool1x-3-b1: nginx-request-logging__Vuj2Xos (unfinished: no result.json; no readable result.json (killed or crashed before harbor wrote it)) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-3-b1/nginx-request-logging__Vuj2Xos-1796405031
+    12-04 11:23:51 RERUN jobs/tool1x-3-b1: extract-moves-from-video__sNGAq8y (verifier timeout; AgentTimeoutError: Agent execution timed out after 1800.0 seconds) = failure outside the agent; copy kept in jobs/extra/tool1x-failed/tool1x-3-b1/extract-moves-from-video__sNGAq8y-1796405031  [verifier timed out before its tests ran (download): result missing, not a fail; rerun kept (Ruoshi 12-03), as run 1's verifier download timeouts]
+  pauses, WSL restarts and supervisor fixes (12-03 20:18:52 to 12-05 01:54:37; jobs/tool1x-pauses.log, jobs/tool1x-restarts.log):
+    12-03 20:54:30 [restarts.log] RESTART 10 requested: clock 0.9406 before block 15 tool1x-3-b1
+    12-03 20:55:01 [restarts.log] RESTART 10 done: wsl --shutdown at 20:54:31, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-03 22:06:53 [pauses.log  ] PAUSE: verifier timed out before its tests ran (while installing/downloading): extract-moves-from-video__sNGAq8y; PyPI now 1.84 MB/s
+    12-03 22:09:10 [pauses.log  ] PAUSE done: job jobs/tool1x-3-b1;; in flight (rerun on resume): mteb-leaderboard__pSU295h (dir created 2026-12-03 22:03:47), nginx-request-logging__Vuj2Xos (dir created 2026-12-03 22:05:39); clock ratio 0.9481 (jobs/tool1x-clock.log); details jobs/tool1x-stop.log
+    12-04 00:50:43 [pauses.log  ] network switched by hand during the pause: Wi-Fi changed at 00:46:21-00:46:30 (Windows WLAN-AutoConfig events 8003/8001); new network band 5 GHz (channel 136, 802.11ac, signal 90%, link 156/86.7 Mbps); resume rule unchanged (3 checks in a row >= 5 MB/s, same measurement)
+    12-04 10:19:53 [pauses.log  ] Windows Update restarted the PC at 03:29:08 (System event 1074, MoUsoCoreWorker, planned OS update) while run 3 was paused; no paused checks between 03:28:32 and now; nothing was running (6/13 results in tool1x-3-b1 kept); key agent restarted in hold mode and the supervisor restarted in PAUSED mode,
+    12-04 10:19:53 [pauses.log  ] supervisor started (pid 372), mode PAUSED
+    12-04 10:49:18 [pauses.log  ] HOLD: KEY LOST: keyhold still missing; Ruoshi needed
+    12-04 11:13:08 [pauses.log  ] HOLD released by Claude (file jobs/tool1x-sup-release) -> PAUSED
+    12-04 11:23:52 [pauses.log  ] RESUMED: orchestrator started; PyPI speeds of the last 3 checks 6.08 MB/s, 7.62 MB/s, 5.25 MB/s (jobs/tool1x-net.log)
+    12-04 13:11:19 [pauses.log  ] cause of the 12-04 03:29:08 restart: the Windows 11 26H2 feature update (installed 12-03 23:26:50 per the Windows Update history; restart to finish it); it happened during the network pause, with no trials running
+    12-04 13:28:48 [restarts.log] RESTART 11 requested: clock 0.9554 before block 16 tool1x-3-b2
+    12-04 13:29:18 [restarts.log] RESTART 11 done: wsl --shutdown at 13:28:48, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-04 16:39:15 [restarts.log] RESTART 12 requested: clock 0.9512 before block 17 tool1x-3-b3
+    12-04 16:39:43 [restarts.log] RESTART 12 done: wsl --shutdown at 16:39:15, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-04 18:22:18 [restarts.log] RESTART 13 requested: clock 0.9499 before block 18 tool1x-3-b4
+    12-04 18:22:40 [restarts.log] RESTART 13 done: wsl --shutdown at 18:22:18, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-04 21:00:33 [restarts.log] RESTART 14 requested: clock 0.9461 before block 19 tool1x-3-b5
+    12-04 21:01:01 [restarts.log] RESTART 14 done: wsl --shutdown at 21:00:33, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-04 23:23:32 [restarts.log] RESTART 15 requested: clock 0.9428 before block 20 tool1x-3-b6
+    12-04 23:24:00 [restarts.log] RESTART 15 done: wsl --shutdown at 23:23:32, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    12-05 00:44:52 [restarts.log] RESTART 16 requested: clock 0.9434 before block 21 tool1x-3-b7
+    12-05 00:45:18 [restarts.log] RESTART 16 done: wsl --shutdown at 00:44:52, docker, keyhold, gateway 200, gate OK; orchestrator and supervisor started (the orchestrator's reading before the block decides)
+    pause 12-03 22:06:53 to 12-04 11:23:52 (797 min); 68 paused checks, 1.73-7.62 MB/s
