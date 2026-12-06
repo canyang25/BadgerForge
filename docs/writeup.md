@@ -10,7 +10,7 @@ Figures: python3 scripts/make_figures.py -->
 
 | Field | Value |
 |---|---|
-| code_url | https://github.com/canyang25/BadgerForge/tree/v1.0-submission (commit `f11ff25`) |
+| code_url | https://github.com/canyang25/BadgerForge/tree/v1.0-submission (agent code from commit `f11ff25`) |
 | scaffold | Tool-calling ReAct loop (one `bash` tool, mini-swe-agent-style prompt); the model's thinking sent back every turn; 8k reply cap with overrun recovery |
 | model | `Qwen/Qwen3.8-27B-FP8` (served as `qwen3.8-27b` by UW–Madison's BadgerBrain gateway) |
 | quantization | FP8 |

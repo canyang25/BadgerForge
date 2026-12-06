@@ -3,8 +3,40 @@
 Our team's agent for the MLM26 Efficient Coder Challenge. Scored on
 Terminal-Bench 2.1 with open-weight models served by BadgerBrain.
 
-See [plan.md](plan.md) for what we're building next and
-[CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
+
+## Final submission
+
+We submitted the tool-calling agent: `ToolCallAgent` in
+[agent/tool_agent.py](agent/tool_agent.py), on Qwen3.8-27B at each task's
+default time limit ([configs/run-tool-1x.yaml](configs/run-tool-1x.yaml)).
+It passed 58, 61 and 57 of 89 tasks in three runs, and we submit the median
+run, 58/89.
+
+- Writeup: [docs/writeup.md](docs/writeup.md), figures in [docs/figures/](docs/figures/).
+- Per-trial results: `eval/results/tool1x-1.csv`, `tool1x-2.csv` and
+  `tool1x-3.csv`, with the run records on branch `ruoshi/data-tool-1x`.
+- Tag `v1.0-submission` pins this version.
+
+To rerun it, do the setup below, then from a shell where `scripts/env.sh`
+can load the key (on Windows, see [docs/setup-windows.md](docs/setup-windows.md)):
+
+```bash
+source scripts/env.sh
+# one task
+harbor run -p ~/Documents/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 1 -i regex-log -o jobs/try
+# all 89 tasks, two at a time as in our runs
+TB_TASKS=~/Documents/terminal-bench-2-1/tasks N_CONCURRENT=2 RUN_CONFIG=configs/run-tool-1x.yaml ./scripts/run_full.sh
+```
+
+Our runs used Harbor 0.24.0 and the task repository at commit `7131e43`.
+
+Older material in the repo describes the earlier text agent:
+[plan.md](plan.md) and [docs/experiments.md](docs/experiments.md) are working
+notes from before the tool agent, `scripts/run_task.sh` runs the text agent,
+and `scripts/run_full.sh` without `RUN_CONFIG` runs the text agent at double
+time ([configs/run.yaml](configs/run.yaml), whose header still calls it the
+submission's settings).
 
 ## Setup
 
