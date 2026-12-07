@@ -116,6 +116,7 @@ def test_harbor_itself_resolves_the_cap(tmp_path):
     ).stdout
     config = json.loads(out[out.index("{"):])
     assert config["agent_timeout_multiplier"] == 2
-    assert config["agents"] == [
-        {"import_path": "agent.agent:BaselineAgent", "max_timeout_sec": 1800}
-    ]
+    # Newer harbor versions print every agent field, so check only the two we set.
+    (agent,) = config["agents"]
+    assert agent["import_path"] == "agent.agent:BaselineAgent"
+    assert agent["max_timeout_sec"] == 1800
