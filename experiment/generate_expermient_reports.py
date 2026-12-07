@@ -92,7 +92,24 @@ def parse_md_file(filepath: str) -> Dict[str, Any]:
     role_tokens_match = re.search(r"- \*\*Role Tokens:\*\*\s*(.*)", content)
     role_tokens_str = role_tokens_match.group(1).strip() if role_tokens_match else "N/A"
 
-    reward_points = 1 if status == "success" else 0
+    reward_points = 0.0
+    normalized_status = "error"
+    if "Score:" in status:
+        score_match = re.search(r"Score:\s*([0-9.]+)", status)
+        if score_match:
+            reward_points = float(score_match.group(1))
+        
+        if "success" in status.lower():
+            normalized_status = "success"
+        elif "failed" in status.lower():
+            normalized_status = "failed"
+    elif status == "success":
+        reward_points = 1.0
+        normalized_status = "success"
+    elif status == "failed":
+        normalized_status = "failed"
+    else:
+        normalized_status = status.lower()
 
     warnings_match = re.search(r"- \*\*Loop Warnings Triggered:\*\*\s*(\d+)", content)
     warnings_count = int(warnings_match.group(1)) if warnings_match else 0
@@ -131,6 +148,7 @@ def parse_md_file(filepath: str) -> Dict[str, Any]:
         "llm": llm,
         "reasoning_effort": reasoning_effort,
         "status": status,
+        "normalized_status": normalized_status,
         "execution_time": exec_time,
         "tokens_in": tokens_in,
         "tokens_out": tokens_out,
@@ -232,8 +250,8 @@ def generate_reports(runs_dir: Path, reports_dir: Path, project_root: Path) -> N
     for (t_name, ag_name, model_name, effort), runs in sorted(config_groups.items()):
         runs.sort(key=lambda x: x["timestamp"], reverse=True)
         attempts = len(runs)
-        successes = sum(1 for r in runs if r["status"] == "success")
-        failures = sum(1 for r in runs if r["status"] == "failed")
+        successes = sum(1 for r in runs if r["normalized_status"] == "success")
+        failures = sum(1 for r in runs if r["normalized_status"] == "failed")
         timeouts_errors = attempts - successes - failures
 
         times = [r["execution_time"] for r in runs]
@@ -329,8 +347,8 @@ def generate_reports(runs_dir: Path, reports_dir: Path, project_root: Path) -> N
     for (ag_name, ag_type, model_name, effort), runs in sorted(agent_macro.items()):
         total_runs = len(runs)
         tasks_covered = len({r["task_name"] for r in runs})
-        successes = sum(1 for r in runs if r["status"] == "success")
-        failures = sum(1 for r in runs if r["status"] == "failed")
+        successes = sum(1 for r in runs if r["normalized_status"] == "success")
+        failures = sum(1 for r in runs if r["normalized_status"] == "failed")
         rate = (successes / total_runs * 100.0) if total_runs else 0.0
         avg_time = (sum(r["execution_time"] for r in runs) / total_runs) if total_runs else 0.0
         avg_tokens = (sum(r["tokens_total"] for r in runs) / total_runs) if total_runs else 0.0
