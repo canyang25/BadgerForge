@@ -12,6 +12,11 @@
 # did not start in time, so a dropped VPN costs a restart, not the night. To
 # redo a trial that finished, delete its directory first.
 #
+# Job settings (agent, time limits) come from RUN_CONFIG, default
+# configs/run.yaml: twice each task's time limit, capped at 60 minutes.
+# RUN_CONFIG=configs/run-1x.yaml runs at each task's own limit. A resumed job
+# keeps the settings it started with.
+#
 # Env: TB_TASKS (task dir), N_CONCURRENT (default 3; use 2 if WSL has under
 # 24 GB, since eight tasks ask for 8 GB each). On Windows start this through
 # scripts/run_full_windows.ps1, which supplies LLM_API_KEY (docs/setup-windows.md).
@@ -20,6 +25,7 @@ cd "$(dirname "$0")/.."
 
 TB_TASKS="${TB_TASKS:-$HOME/terminal-bench-2-1/tasks}"
 N="${N_CONCURRENT:-3}"
+RUN_CONFIG="${RUN_CONFIG:-configs/run.yaml}"
 
 source scripts/env.sh
 
@@ -55,6 +61,7 @@ PY
 fi
 
 [ -d "$TB_TASKS" ] || { echo "No task dir at $TB_TASKS (set TB_TASKS)" >&2; exit 1; }
+[ -f "$RUN_CONFIG" ] || { echo "No job config at $RUN_CONFIG (set RUN_CONFIG)" >&2; exit 1; }
 
 if [ "${1:-}" = "subset" ]; then
   # A slice: the named tasks only, N_TRIALS attempts each, into the given job
@@ -68,11 +75,11 @@ if [ "${1:-}" = "subset" ]; then
     INCLUDE+=(-i "$t")
   done
   K="${N_TRIALS:-1}"
-  echo "Job: $JOB   tasks: $#   trials each: $K   concurrency: $N"
-  exec harbor run -p "$TB_TASKS" "${INCLUDE[@]}" --agent agent.agent:BaselineAgent -k "$K" -n "$N" -o "$JOB"
+  echo "Job: $JOB   tasks: $#   trials each: $K   concurrency: $N   config: $RUN_CONFIG"
+  exec harbor run -p "$TB_TASKS" "${INCLUDE[@]}" -c "$RUN_CONFIG" -k "$K" -n "$N" -o "$JOB"
 fi
 
 JOB="jobs/full-$(date +%Y%m%d-%H%M)"
-echo "Job: $JOB   concurrency: $N"
+echo "Job: $JOB   concurrency: $N   config: $RUN_CONFIG"
 echo "If it stops, run:  ./scripts/run_full.sh resume $JOB"
-exec harbor run -p "$TB_TASKS" --agent agent.agent:BaselineAgent -k 1 -n "$N" -o "$JOB"
+exec harbor run -p "$TB_TASKS" -c "$RUN_CONFIG" -k 1 -n "$N" -o "$JOB"

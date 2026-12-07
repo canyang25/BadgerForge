@@ -1,0 +1,17 @@
+# Harbor job settings for every scripts/run_full.sh run (the submission's).
+#
+# Time limit: each task gets twice its own agent time limit, but never more
+# than 60 minutes, the per-task cap in the Badger Code rules ("Cap each task
+# at 60 minutes of wall clock"). Harbor applies max_timeout_sec before the
+# multiplier: min(task limit, 30 min) x 2, so 15 -> 30, 20 -> 40 and
+# 30 or more -> 60 minutes. The verifier's limit is unchanged.
+#
+# Why: about 24 of 89 tasks hit the time limit in each of our two full runs
+# of the final agent (2026-11-26/27, 52 and 51/89). Badger Agents measured
+# 56-57 at 1x and 61 at 2x on the same model (github.com/khayyum04/badger_agent,
+# docs/research/full-moretime-v1.md). For runs at each task's own limit, use
+# RUN_CONFIG=configs/run-1x.yaml.
+agent_timeout_multiplier: 2
+agents:
+  - import_path: agent.agent:BaselineAgent
+    max_timeout_sec: 1800

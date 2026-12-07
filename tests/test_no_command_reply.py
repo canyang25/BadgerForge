@@ -29,6 +29,10 @@ class ScriptedLLM:
         self.replies = list(replies)
         self.temperatures = []
         self.last_truncated = False
+        self.last_notes = ""
+        self.n_overruns = 0
+        self.n_thinking_off_calls = 0
+        self.thinking_off_rejected = False
 
     async def chat(self, messages, temperature=None):
         self.temperatures.append(temperature)
@@ -78,10 +82,11 @@ def test_a_cut_off_reply_keeps_the_old_nudge_and_temperature(monkeypatch, tmp_pa
 
 
 def test_the_give_up_rule_is_unchanged(monkeypatch, tmp_path):
-    llm, context = run(monkeypatch, tmp_path, [(PREAMBLE, False)] * 4)
+    # Six command-less turns in a row by default (four before overrun recovery).
+    llm, context = run(monkeypatch, tmp_path, [(PREAMBLE, False)] * 6)
     assert context.metadata["stop_reason"] == "no_action"
-    assert context.metadata["turns"] == 4
-    assert context.metadata["no_command_replies"] == 4
+    assert context.metadata["turns"] == 6
+    assert context.metadata["no_command_replies"] == 6
     assert context.metadata["commands_after_bump"] == 0
 
 
