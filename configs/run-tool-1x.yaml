@@ -1,0 +1,4 @@
+# ToolCallAgent at each task's own agent time limit.
+# RUN_CONFIG=configs/run-tool-1x.yaml ./scripts/run_full.sh ...
+agents:
+  - import_path: agent.tool_agent:ToolCallAgent

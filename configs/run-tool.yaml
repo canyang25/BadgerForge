@@ -1,0 +1,11 @@
+# Harbor job settings for ToolCallAgent (agent/tool_agent.py) at the
+# submission's time limit: twice each task's own agent limit, never more than
+# 54 minutes as Harbor counts them (see run.yaml for the arithmetic).
+# Harbor's timers run on the WSL clock, which on our Windows machine runs slow:
+# 0.956 of real time over an hour on 11/30. 54 WSL minutes stay under the
+# rules' 60 minutes of wall clock while that ratio is at least 0.90.
+# RUN_CONFIG=configs/run-tool.yaml ./scripts/run_full.sh ...
+agent_timeout_multiplier: 2
+agents:
+  - import_path: agent.tool_agent:ToolCallAgent
+    max_timeout_sec: 1620

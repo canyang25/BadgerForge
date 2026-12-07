@@ -52,34 +52,65 @@ Run it
 
 Environment variables
 =====================
-- ``AGENT_MAX_TURNS``  — max reasoning/action cycles per task (default: 150).
+- ``AGENT_MAX_TURNS``  — max reasoning/action cycles per task (default: 200).
 - ``AGENT_COMMAND_TIMEOUT_SEC`` — per-command timeout in seconds (default: 60).
+- ``AGENT_EFFORT_SWITCH`` — reasoning effort to drop to when a task runs long
+  (default: empty, off; ``medium`` turns it on). See ``agent/effort_switch.py``.
+- ``AGENT_EFFORT_SWITCH_AFTER_SEC`` — earliest switch, seconds into the task
+  (default: 360).
+- ``AGENT_THINKING_CAP`` — token limit for most replies; a reply cut off at it
+  makes the next one use the full ``LLM_MAX_TOKENS`` (default: 8192; 0 is off).
+- ``AGENT_OVERRUN_RECOVERY`` — ``on`` hands a cut-off reply's thinking back as
+  notes and turns thinking off after 2 cut-offs in a row (default: on; any
+  other value, including empty, is off).
+  Both adapted from Badger Agents; see ``agent/llm.py``.
+- ``AGENT_SUBMIT_CHECK`` — ``on`` answers the first TASK_COMPLETE once with a
+  checklist; the next one is accepted (default: off).
+- ``AGENT_TIME_AWARENESS`` — ``on`` shows the minutes used after each command
+  and nudges once at 10 minutes (default: off).
+  Both adapted from Badger Agents.
+- ``AGENT_EFFORT_SWITCH_MIN_TOKENS`` — switch only if the last 3 replies
+  averaged at least this many completion tokens (default: 3000).
 """
 
 import os
+import time
 
 from harbor.agents.base import BaseAgent
+from openai import BadRequestError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-from agent.llm import LLMClient
+from agent.effort_switch import EffortSwitch
+from agent.llm import OVERRUN_CUT_MARKER, LLMClient
 from agent.loop_guard import LoopGuard
 from agent.prompts import (
     ACT_NUDGE_MESSAGE,
+    CLOCK_TEMPLATE,
     NUDGE_MESSAGE,
+    OVERRUN_NOTES_TEMPLATE,
+    SUBMIT_CHECK_MESSAGE,
     SYSTEM_PROMPT,
+    TIME_NUDGE_MESSAGE,
+    TIME_RULE,
     observation_message,
 )
 from agent.tools import parse_action, parse_exit_code, run_shell
 
-MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "150"))
-MAX_TURNS_WITHOUT_ACTION = int(os.environ.get("AGENT_MAX_TURNS_WITHOUT_ACTION", "4"))
+MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "200"))
+"""200 since the time limit doubled (configs/run.yaml): a fifth of the trials
+that timed out at the old limit had already used 75+ turns, so 150 would cut
+them off before the extra time. The longest trials so far grew to about 1.3k
+tokens of context per turn, so 200 turns stay inside the model's 262k window."""
+MAX_TURNS_WITHOUT_ACTION = int(os.environ.get("AGENT_MAX_TURNS_WITHOUT_ACTION", "6"))
 """Give up after this many consecutive turns that produce no command.
 
 A reasoning model that spends its whole output budget thinking returns nothing
 usable, turn after turn. In our baseline one task emitted the same truncated
 thought nine times in a row and then hit the task timeout, having spent 1M
-tokens. Four strikes and we stop: the remaining budget buys nothing."""
+tokens. Six strikes and we stop: the remaining budget buys nothing. (Four
+until the overrun recovery came in; recovery needs a couple of command-less
+turns of its own, so the 11-22 comparison ran it with six.)"""
 COMMAND_TIMEOUT_SEC = int(os.environ.get("AGENT_COMMAND_TIMEOUT_SEC", "60"))
 APT_WAIT_SEC = 120
 APT_WAIT_COMMAND = (
@@ -96,6 +127,13 @@ act doesn't, until the agent gives up: 4 of 89 tasks in the 2026-10-07 full
 run, 3 of 30 trials on the 10-08 slice. At 0.2 the same context gives nearly
 the same replies (two portfolio-optimization trials produced the identical
 four), so the next sample is warmer as well as nudged."""
+EFFORT_SWITCH = os.environ.get("AGENT_EFFORT_SWITCH", "")
+EFFORT_SWITCH_AFTER_SEC = float(os.environ.get("AGENT_EFFORT_SWITCH_AFTER_SEC", "360"))
+EFFORT_SWITCH_MIN_TOKENS = float(os.environ.get("AGENT_EFFORT_SWITCH_MIN_TOKENS", "3000"))
+SUBMIT_CHECK = os.environ.get("AGENT_SUBMIT_CHECK", "").strip().lower() == "on"
+TIME_AWARENESS = os.environ.get("AGENT_TIME_AWARENESS", "").strip().lower() == "on"
+TIME_NUDGE_AFTER_SEC = 600
+_clock = time.monotonic
 
 
 class BaselineAgent(BaseAgent):
@@ -159,11 +197,12 @@ class BaselineAgent(BaseAgent):
         # The system prompt (from prompts.py) tells the LLM how to behave;
         # the first user message is the task instruction from Harbor.
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": f"{SYSTEM_PROMPT}\n\n{TIME_RULE}" if TIME_AWARENESS else SYSTEM_PROMPT},
             {"role": "user", "content": instruction},
         ]
 
         guard = LoopGuard()
+        effort = EffortSwitch(EFFORT_SWITCH, EFFORT_SWITCH_AFTER_SEC, EFFORT_SWITCH_MIN_TOKENS)
         n_input = 0
         n_output = 0
         turns = 0
@@ -174,16 +213,54 @@ class BaselineAgent(BaseAgent):
         no_command_replies = 0
         commands_after_bump = 0
         next_temperature = None
+        started = _clock()
+        submit_checked_turn = None
+        time_nudged_at = None
+
+        def with_clock(content: str) -> str:
+            """Time awareness: append the minutes used, and the 10-minute nudge once."""
+            nonlocal time_nudged_at
+            if not TIME_AWARENESS:
+                return content
+            elapsed = _clock() - started
+            content = f"{content}\n\n{CLOCK_TEMPLATE.format(minutes=int(elapsed // 60))}"
+            if time_nudged_at is None and elapsed >= TIME_NUDGE_AFTER_SEC:
+                time_nudged_at = round(elapsed, 1)
+                context.metadata["time_nudged_at_sec"] = time_nudged_at
+                content = f"{content}\n{TIME_NUDGE_MESSAGE}"
+            return content
 
         for _ in range(MAX_TURNS):
             turns += 1
 
             # 1. Ask the LLM what to do next.
-            text, usage = await llm.chat(messages, temperature=next_temperature)
+            try:
+                text, usage = await llm.chat(messages, temperature=next_temperature)
+            except BadRequestError as exc:
+                # A late 400 is almost always the conversation outgrowing the
+                # model's context window (262k tokens; the longest trials grow
+                # ~1.3k per turn). Raising would make Harbor skip the verifier
+                # and lose whatever the agent already built, so stop and let
+                # the tests grade it. On the first turn it is a configuration
+                # error (model name, parameters): fail loudly.
+                if turns == 1:
+                    raise
+                stop_reason = "request_rejected"
+                context.metadata["stop_reason"] = stop_reason
+                context.metadata["request_error"] = str(exc)[:500]
+                self.logger.info("turn %d: request rejected, stopping: %s", turns, exc)
+                break
             bumped = next_temperature is not None
             next_temperature = None
             n_input += usage.get("prompt_tokens", 0)
             n_output += usage.get("completion_tokens", 0)
+            if effort.record(usage.get("completion_tokens", 0), turns):
+                # Long replies this late: lower the effort for the rest of the task.
+                llm.reasoning_effort = effort.target
+                self.logger.info(
+                    "turn %d: reasoning effort -> %s after %.0f s",
+                    turns, effort.target, effort.switched_elapsed,
+                )
 
             # Update context every turn (not just at the end) so that if
             # Harbor kills us for a timeout, partial stats are still saved.
@@ -195,6 +272,13 @@ class BaselineAgent(BaseAgent):
                 "stopped_by_guard": stopped_by_guard,
                 "no_command_replies": no_command_replies,
                 "commands_after_bump": commands_after_bump,
+                "effort_switch_turn": effort.switched_turn,
+                "effort_switch_elapsed_sec": effort.switched_elapsed,
+                "overruns": llm.n_overruns,
+                "thinking_off_calls": llm.n_thinking_off_calls,
+                "thinking_off_rejected": llm.thinking_off_rejected,
+                "submit_checked_turn": submit_checked_turn,
+                "time_nudged_at_sec": time_nudged_at,
                 "messages": messages,
             }
 
@@ -202,6 +286,19 @@ class BaselineAgent(BaseAgent):
 
             # 2. Parse the response into an action (see tools.py).
             action = parse_action(text)
+
+            if (
+                action.kind == "done"
+                and SUBMIT_CHECK
+                and submit_checked_turn is None
+                and turns < MAX_TURNS
+            ):
+                # Hold back the first finish once and ask for a final check.
+                submit_checked_turn = turns
+                context.metadata["submit_checked_turn"] = turns
+                turns_without_action = 0
+                messages.append({"role": "user", "content": with_clock(SUBMIT_CHECK_MESSAGE)})
+                continue
 
             if action.kind == "done":
                 finished = True
@@ -221,7 +318,13 @@ class BaselineAgent(BaseAgent):
                         "stopping after %d turns with no command", turns_without_action
                     )
                     break
-                if llm.last_truncated:
+                if llm.last_truncated and llm.last_notes:
+                    # Overrun recovery: the notes carry the cut-off thinking
+                    # (start and end), so don't also keep its tail.
+                    messages[-1]["content"] = OVERRUN_CUT_MARKER
+                    notes = OVERRUN_NOTES_TEMPLATE.format(notes=llm.last_notes)
+                    messages.append({"role": "user", "content": f"{NUDGE_MESSAGE}\n\n{notes}"})
+                elif llm.last_truncated:
                     # Out of budget mid-thought; the kept tail says so.
                     messages.append({"role": "user", "content": NUDGE_MESSAGE})
                 else:
@@ -256,7 +359,7 @@ class BaselineAgent(BaseAgent):
             content = observation_message(observation)
             if note:
                 content = f"{content}\n\n{note}"
-            messages.append({"role": "user", "content": content})
+            messages.append({"role": "user", "content": with_clock(content)})
 
             if after.stop:
                 stopped_by_guard = "consecutive_failures"
