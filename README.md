@@ -3,8 +3,21 @@
 Our team's agent for the MLM26 Efficient Coder Challenge. Scored on
 Terminal-Bench 2.1 with open-weight models served by BadgerBrain.
 
-See [plan.md](plan.md) for what we're building next and
-[CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work.
+
+## Final submission
+
+The agent we submitted is not on this branch. It is the tool-calling agent,
+`ToolCallAgent`, at tag
+[`v1.0-submission`](https://github.com/canyang25/BadgerForge/tree/v1.0-submission).
+It passed 58, 61 and 57 of 89 tasks in three runs at default time limits, and
+we submit the median run, 58/89. The README at that tag links the writeup and
+results and shows how to rerun it.
+
+`main` still holds an earlier version of the text agent (`BaselineAgent` in
+[agent/agent.py](agent/agent.py)). The writeup compares the tool agent with a
+later revision of it, at commit `25fc394`. [plan.md](plan.md) is our working
+plan from before the tool agent.
 
 ## Setup
 
