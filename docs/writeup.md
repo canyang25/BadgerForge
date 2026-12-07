@@ -113,6 +113,6 @@ Thirteen tasks never passed in any of our default-limit full runs, among them bo
 
 ## 8. Team contributions
 
-- **Ruoshi Zhang:** evaluation pipeline and Windows runner, every full run and most experiments, most text-agent changes, three-arm comparison, tool-calling agent, this writeup.
-- **Preston Zhao:** repository owner and reviews; parser and edge-case fixes; the LangGraph port, its ten-task comparison with our loop, and controlled-experiment tooling.
-- **Andrew Reichert:** initial repository setup and reviews; a separate LangGraph supervisor/coder/tester agent.
+- **Ruoshi Zhang:** evaluation pipeline, Windows runner, every reported full run, most experiments, most text-agent changes, three-arm comparison, tool-calling agent, this writeup.
+- **Preston Zhao:** repository owner and reviews; parser, runner and edge-case fixes; LangGraph port and its ten-task comparison; controlled-experiment tooling.
+- **Andrew Reichert:** initial setup and reviews; a separate LangGraph supervisor/coder/tester agent and a 14-task agent/model/reasoning-level sweep.

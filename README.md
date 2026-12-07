@@ -14,22 +14,31 @@ It passed 58, 61 and 57 of 89 tasks in three runs, and we submit the median
 run, 58/89.
 
 - Writeup: [docs/writeup.md](docs/writeup.md), figures in [docs/figures/](docs/figures/).
-- Per-trial results: `eval/results/tool1x-1.csv`, `tool1x-2.csv` and
-  `tool1x-3.csv`, with the run records on branch `ruoshi/data-tool-1x`.
+- Per-trial results: [run 1](eval/results/tool1x-1.csv),
+  [run 2](eval/results/tool1x-2.csv) and [run 3](eval/results/tool1x-3.csv),
+  with the run records on branch `ruoshi/data-tool-1x`.
 - Tag `v1.0-submission` pins this version.
 
-To rerun it, do the setup below, then from a shell where `scripts/env.sh`
-can load the key (on Windows, see [docs/setup-windows.md](docs/setup-windows.md)):
+To rerun it, do the setup below, then pin the versions we used (Harbor
+0.24.0, task repository at commit `7131e43`) and run:
 
 ```bash
+uv pip install harbor==0.24.0
+git -C ~/Documents/terminal-bench-2-1 checkout 7131e43
+export TB_TASKS=~/Documents/terminal-bench-2-1/tasks
 source scripts/env.sh
 # one task
-harbor run -p ~/Documents/terminal-bench-2-1/tasks -c configs/run-tool-1x.yaml -k 1 -n 1 -i regex-log -o jobs/try
+harbor run -p "$TB_TASKS" -c configs/run-tool-1x.yaml -k 1 -n 1 -i regex-log -o jobs/try
 # all 89 tasks, two at a time as in our runs
-TB_TASKS=~/Documents/terminal-bench-2-1/tasks N_CONCURRENT=2 RUN_CONFIG=configs/run-tool-1x.yaml ./scripts/run_full.sh
+N_CONCURRENT=2 RUN_CONFIG=configs/run-tool-1x.yaml ./scripts/run_full.sh
 ```
 
-Our runs used Harbor 0.24.0 and the task repository at commit `7131e43`.
+On Windows, `op` can't be called from inside WSL, and
+`scripts/run_full_windows.ps1` starts the text agent. Read the key on the
+Windows side and pass it into WSL through `WSLENV`, as that script does
+([docs/setup-windows.md](docs/setup-windows.md)), then run the commands above
+in that WSL shell with the tasks at `~/terminal-bench-2-1`. `scripts/env.sh`
+keeps a key that is already set.
 
 Older material in the repo describes the earlier text agent:
 [plan.md](plan.md) and [docs/experiments.md](docs/experiments.md) are working
